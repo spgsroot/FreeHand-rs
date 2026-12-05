@@ -1,0 +1,1 @@
+$ printf 'hello from legacy fixture\n' > note.txt

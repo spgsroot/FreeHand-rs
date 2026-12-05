@@ -1,0 +1,3 @@
+# A CPython extension leaves Python symbols to the host on macOS; maturin passes this too.
+[target.'cfg(target_os = "macos")']
+rustflags = ["-C", "link-arg=-undefined", "-C", "link-arg=dynamic_lookup"]

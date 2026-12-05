@@ -1,0 +1,2130 @@
+{
+ "instructions": "You are a test agent.",
+ "tools": [
+  {
+   "type": "function",
+   "name": "bash",
+   "description": "run a command",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "command"
+    ]
+   }
+  },
+  {
+   "type": "function",
+   "name": "read",
+   "description": "read a file",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ ],
+ "cases": [
+  {
+   "name": "first-turn",
+   "config": {
+    "model": "claude-opus-5-5",
+    "reasoning_effort": "high",
+    "reasoning_summary": "auto"
+   },
+   "items": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "hello"
+      }
+     ]
+    }
+   ],
+   "request_ends": [],
+   "path": "/v1/messages?beta=true",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2023-06-01",
+    "content-type": "application/json",
+    "x-api-key": "sk-ant-fixture"
+   },
+   "cache_points": [],
+   "request": {
+    "max_tokens": 128000,
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "hello"
+       }
+      ]
+     }
+    ],
+    "model": "claude-opus-5-5",
+    "cache_control": {
+     "type": "ephemeral"
+    },
+    "output_config": {
+     "effort": "high"
+    },
+    "system": "You are a test agent.",
+    "thinking": {
+     "type": "adaptive",
+     "display": "summarized"
+    },
+    "tools": [
+     {
+      "name": "bash",
+      "description": "run a command",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "eager_input_streaming": true
+     },
+     {
+      "name": "read",
+      "description": "read a file",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       }
+      },
+      "eager_input_streaming": true
+     }
+    ],
+    "stream": true
+   }
+  },
+  {
+   "name": "second-turn-with-cache-point",
+   "config": {
+    "model": "claude-opus-5-5",
+    "reasoning_effort": "high",
+    "parallel_tool_calls": false
+   },
+   "items": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "hello"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "Check the file first.",
+       "signature": "sig-abc"
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_bash_1",
+       "name": "bash",
+       "input": {
+        "command": "echo hi"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "toolu_bash_1",
+       "content": "hi"
+      }
+     ]
+    },
+    {
+     "role": "system",
+     "content": "[harness] turn 1"
+    }
+   ],
+   "request_ends": [
+    3
+   ],
+   "path": "/v1/messages?beta=true",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2023-06-01",
+    "content-type": "application/json",
+    "x-api-key": "sk-ant-fixture"
+   },
+   "cache_points": [
+    2
+   ],
+   "request": {
+    "max_tokens": 128000,
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "hello"
+       }
+      ]
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "thinking",
+        "thinking": "Check the file first.",
+        "signature": "sig-abc"
+       },
+       {
+        "type": "tool_use",
+        "id": "toolu_bash_1",
+        "name": "bash",
+        "input": {
+         "command": "echo hi"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "tool_result",
+        "tool_use_id": "toolu_bash_1",
+        "content": "hi",
+        "cache_control": {
+         "type": "ephemeral"
+        }
+       }
+      ]
+     },
+     {
+      "role": "system",
+      "content": "[harness] turn 1"
+     }
+    ],
+    "model": "claude-opus-5-5",
+    "cache_control": {
+     "type": "ephemeral"
+    },
+    "output_config": {
+     "effort": "high"
+    },
+    "system": "You are a test agent.",
+    "thinking": {
+     "type": "adaptive"
+    },
+    "tools": [
+     {
+      "name": "bash",
+      "description": "run a command",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "eager_input_streaming": true
+     },
+     {
+      "name": "read",
+      "description": "read a file",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       }
+      },
+      "eager_input_streaming": true
+     }
+    ],
+    "tool_choice": {
+     "type": "auto",
+     "disable_parallel_tool_use": true
+    },
+    "stream": true
+   }
+  },
+  {
+   "name": "old-model-fixed-output-limit",
+   "config": {
+    "model": "claude-sonnet-4-5",
+    "reasoning_effort": "xhigh",
+    "max_output_tokens": 8192,
+    "parallel_tool_calls": false,
+    "reasoning_summary": "auto"
+   },
+   "items": [
+    {
+     "role": "user",
+     "content": "plain"
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "answer"
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "next"
+      }
+     ]
+    },
+    {
+     "role": "system",
+     "content": "follows user, takes none"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "last"
+      }
+     ]
+    }
+   ],
+   "request_ends": [
+    4
+   ],
+   "path": "/v1/messages?beta=true",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2023-06-01",
+    "content-type": "application/json",
+    "x-api-key": "sk-ant-fixture"
+   },
+   "cache_points": [
+    2
+   ],
+   "request": {
+    "max_tokens": 8192,
+    "messages": [
+     {
+      "role": "user",
+      "content": "plain"
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "text",
+        "text": "answer"
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "next",
+        "cache_control": {
+         "type": "ephemeral"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": "follows user, takes none"
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "last"
+       }
+      ]
+     }
+    ],
+    "model": "claude-sonnet-4-5",
+    "cache_control": {
+     "type": "ephemeral"
+    },
+    "system": "You are a test agent.",
+    "tools": [
+     {
+      "name": "bash",
+      "description": "run a command",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "eager_input_streaming": true
+     },
+     {
+      "name": "read",
+      "description": "read a file",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       }
+      },
+      "eager_input_streaming": true
+     }
+    ],
+    "tool_choice": {
+     "type": "auto",
+     "disable_parallel_tool_use": true
+    },
+    "stream": true
+   }
+  },
+  {
+   "name": "system-placement-and-unsigned-blocks",
+   "config": {
+    "model": "claude-opus-5-5"
+   },
+   "items": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "hello"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "unsigned"
+      },
+      {
+       "type": "text",
+       "text": ""
+      },
+      {
+       "type": "redacted_thinking"
+      },
+      {
+       "type": "text",
+       "text": "kept"
+      }
+     ]
+    },
+    {
+     "role": "system",
+     "content": "follows assistant, stays"
+    },
+    {
+     "role": "system",
+     "content": "follows system, becomes user"
+    },
+    {
+     "role": "user",
+     "content": []
+    },
+    {
+     "role": "user",
+     "content": "kept string"
+    },
+    {
+     "role": "system",
+     "content": "at end, stays"
+    }
+   ],
+   "request_ends": [
+    2,
+    3,
+    7,
+    4
+   ],
+   "path": "/v1/messages?beta=true",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2023-06-01",
+    "content-type": "application/json",
+    "x-api-key": "sk-ant-fixture"
+   },
+   "cache_points": [
+    1
+   ],
+   "request": {
+    "max_tokens": 128000,
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "hello"
+       }
+      ]
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "text",
+        "text": "kept",
+        "cache_control": {
+         "type": "ephemeral"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": "follows assistant, stays"
+     },
+     {
+      "role": "user",
+      "content": "follows system, becomes user"
+     },
+     {
+      "role": "user",
+      "content": "kept string"
+     },
+     {
+      "role": "system",
+      "content": "at end, stays"
+     }
+    ],
+    "model": "claude-opus-5-5",
+    "cache_control": {
+     "type": "ephemeral"
+    },
+    "output_config": {
+     "effort": "medium"
+    },
+    "system": "You are a test agent.",
+    "thinking": {
+     "type": "adaptive"
+    },
+    "tools": [
+     {
+      "name": "bash",
+      "description": "run a command",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "eager_input_streaming": true
+     },
+     {
+      "name": "read",
+      "description": "read a file",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       }
+      },
+      "eager_input_streaming": true
+     }
+    ],
+    "stream": true
+   }
+  },
+  {
+   "name": "path-image-materialized",
+   "config": {
+    "model": "claude-opus-5-5",
+    "workdir": "tests/fixtures/anthropic"
+   },
+   "items": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "look"
+      },
+      {
+       "type": "image",
+       "path": "pixel.png",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ]
+    }
+   ],
+   "request_ends": [],
+   "path": "/v1/messages?beta=true",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2023-06-01",
+    "content-type": "application/json",
+    "x-api-key": "sk-ant-fixture"
+   },
+   "cache_points": [],
+   "request": {
+    "max_tokens": 128000,
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "look"
+       },
+       {
+        "type": "image",
+        "source": {
+         "type": "base64",
+         "media_type": "image/png",
+         "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0u0AAAAASUVORK5CYII="
+        },
+        "cache_control": {
+         "type": "ephemeral"
+        }
+       }
+      ]
+     }
+    ],
+    "model": "claude-opus-5-5",
+    "cache_control": {
+     "type": "ephemeral"
+    },
+    "output_config": {
+     "effort": "medium"
+    },
+    "system": "You are a test agent.",
+    "thinking": {
+     "type": "adaptive"
+    },
+    "tools": [
+     {
+      "name": "bash",
+      "description": "run a command",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "eager_input_streaming": true
+     },
+     {
+      "name": "read",
+      "description": "read a file",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       }
+      },
+      "eager_input_streaming": true
+     }
+    ],
+    "stream": true
+   }
+  },
+  {
+   "name": "nested-tool-result-image",
+   "config": {
+    "model": "claude-opus-5-5",
+    "workdir": "tests/fixtures/anthropic"
+   },
+   "items": [
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": "toolu_read_9",
+       "name": "read",
+       "input": {
+        "path": "pixel.png"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "toolu_read_9",
+       "content": [
+        {
+         "type": "text",
+         "text": "Keep this result."
+        },
+        {
+         "type": "image",
+         "path": "pixel.png"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "request_ends": [],
+   "path": "/v1/messages?beta=true",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2023-06-01",
+    "content-type": "application/json",
+    "x-api-key": "sk-ant-fixture"
+   },
+   "cache_points": [],
+   "request": {
+    "max_tokens": 128000,
+    "messages": [
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "tool_use",
+        "id": "toolu_read_9",
+        "name": "read",
+        "input": {
+         "path": "pixel.png"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "tool_result",
+        "tool_use_id": "toolu_read_9",
+        "content": [
+         {
+          "type": "text",
+          "text": "Keep this result."
+         },
+         {
+          "type": "image",
+          "source": {
+           "type": "base64",
+           "media_type": "image/png",
+           "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0u0AAAAASUVORK5CYII="
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "model": "claude-opus-5-5",
+    "cache_control": {
+     "type": "ephemeral"
+    },
+    "output_config": {
+     "effort": "medium"
+    },
+    "system": "You are a test agent.",
+    "thinking": {
+     "type": "adaptive"
+    },
+    "tools": [
+     {
+      "name": "bash",
+      "description": "run a command",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "eager_input_streaming": true
+     },
+     {
+      "name": "read",
+      "description": "read a file",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       }
+      },
+      "eager_input_streaming": true
+     }
+    ],
+    "stream": true
+   }
+  },
+  {
+   "name": "malformed-source-no-path",
+   "config": {
+    "model": "claude-opus-5-5",
+    "workdir": "tests/fixtures/anthropic"
+   },
+   "items": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "look"
+      },
+      {
+       "type": "image",
+       "source": {
+        "type": "url",
+        "url": ""
+       }
+      }
+     ]
+    }
+   ],
+   "request_ends": [],
+   "path": "/v1/messages?beta=true",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2023-06-01",
+    "content-type": "application/json",
+    "x-api-key": "sk-ant-fixture"
+   },
+   "cache_points": [],
+   "request": {
+    "max_tokens": 128000,
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "look"
+       },
+       {
+        "type": "text",
+        "text": "[harness] image not sent: missing or invalid source and no local image path."
+       }
+      ]
+     }
+    ],
+    "model": "claude-opus-5-5",
+    "cache_control": {
+     "type": "ephemeral"
+    },
+    "output_config": {
+     "effort": "medium"
+    },
+    "system": "You are a test agent.",
+    "thinking": {
+     "type": "adaptive"
+    },
+    "tools": [
+     {
+      "name": "bash",
+      "description": "run a command",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "eager_input_streaming": true
+     },
+     {
+      "name": "read",
+      "description": "read a file",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       }
+      },
+      "eager_input_streaming": true
+     }
+    ],
+    "stream": true
+   }
+  },
+  {
+   "name": "missing-image-file",
+   "config": {
+    "model": "claude-opus-5-5",
+    "workdir": "tests/fixtures/anthropic"
+   },
+   "items": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "image",
+       "path": "missing.png",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ]
+    }
+   ],
+   "request_ends": [],
+   "path": "/v1/messages?beta=true",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2023-06-01",
+    "content-type": "application/json",
+    "x-api-key": "sk-ant-fixture"
+   },
+   "cache_points": [],
+   "request": {
+    "max_tokens": 128000,
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "[harness] image not sent: 'missing.png' does not exist or is not a regular file.",
+        "cache_control": {
+         "type": "ephemeral"
+        }
+       }
+      ]
+     }
+    ],
+    "model": "claude-opus-5-5",
+    "cache_control": {
+     "type": "ephemeral"
+    },
+    "output_config": {
+     "effort": "medium"
+    },
+    "system": "You are a test agent.",
+    "thinking": {
+     "type": "adaptive"
+    },
+    "tools": [
+     {
+      "name": "bash",
+      "description": "run a command",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "eager_input_streaming": true
+     },
+     {
+      "name": "read",
+      "description": "read a file",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       }
+      },
+      "eager_input_streaming": true
+     }
+    ],
+    "stream": true
+   }
+  },
+  {
+   "name": "non-image-file",
+   "config": {
+    "model": "claude-opus-5-5",
+    "workdir": "tests/fixtures/anthropic"
+   },
+   "items": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "image",
+       "path": "not-image.txt"
+      }
+     ]
+    }
+   ],
+   "request_ends": [],
+   "path": "/v1/messages?beta=true",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2023-06-01",
+    "content-type": "application/json",
+    "x-api-key": "sk-ant-fixture"
+   },
+   "cache_points": [],
+   "request": {
+    "max_tokens": 128000,
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "[harness] image not sent: 'not-image.txt' is not a supported PNG, JPEG, GIF or WEBP image."
+       }
+      ]
+     }
+    ],
+    "model": "claude-opus-5-5",
+    "cache_control": {
+     "type": "ephemeral"
+    },
+    "output_config": {
+     "effort": "medium"
+    },
+    "system": "You are a test agent.",
+    "thinking": {
+     "type": "adaptive"
+    },
+    "tools": [
+     {
+      "name": "bash",
+      "description": "run a command",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "eager_input_streaming": true
+     },
+     {
+      "name": "read",
+      "description": "read a file",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       }
+      },
+      "eager_input_streaming": true
+     }
+    ],
+    "stream": true
+   }
+  },
+  {
+   "name": "nul-path",
+   "config": {
+    "model": "claude-opus-5-5",
+    "workdir": "tests/fixtures/anthropic"
+   },
+   "items": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "image",
+       "path": "bad\u0000path"
+      }
+     ]
+    }
+   ],
+   "request_ends": [],
+   "path": "/v1/messages?beta=true",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2023-06-01",
+    "content-type": "application/json",
+    "x-api-key": "sk-ant-fixture"
+   },
+   "cache_points": [],
+   "request": {
+    "max_tokens": 128000,
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "[harness] image not sent: local image path contains a NUL byte."
+       }
+      ]
+     }
+    ],
+    "model": "claude-opus-5-5",
+    "cache_control": {
+     "type": "ephemeral"
+    },
+    "output_config": {
+     "effort": "medium"
+    },
+    "system": "You are a test agent.",
+    "thinking": {
+     "type": "adaptive"
+    },
+    "tools": [
+     {
+      "name": "bash",
+      "description": "run a command",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "eager_input_streaming": true
+     },
+     {
+      "name": "read",
+      "description": "read a file",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       }
+      },
+      "eager_input_streaming": true
+     }
+    ],
+    "stream": true
+   }
+  },
+  {
+   "name": "native-sources-unchanged",
+   "config": {
+    "model": "claude-opus-5-5",
+    "workdir": "tests/fixtures/anthropic"
+   },
+   "items": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "image",
+       "source": {
+        "type": "base64",
+        "media_type": "image/png",
+        "data": "AAAA"
+       },
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      },
+      {
+       "type": "image",
+       "source": {
+        "type": "url",
+        "url": "https://example.invalid/image.png"
+       }
+      }
+     ]
+    }
+   ],
+   "request_ends": [],
+   "path": "/v1/messages?beta=true",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2023-06-01",
+    "content-type": "application/json",
+    "x-api-key": "sk-ant-fixture"
+   },
+   "cache_points": [],
+   "request": {
+    "max_tokens": 128000,
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "image",
+        "source": {
+         "type": "base64",
+         "media_type": "image/png",
+         "data": "AAAA"
+        },
+        "cache_control": {
+         "type": "ephemeral"
+        }
+       },
+       {
+        "type": "image",
+        "source": {
+         "type": "url",
+         "url": "https://example.invalid/image.png"
+        }
+       }
+      ]
+     }
+    ],
+    "model": "claude-opus-5-5",
+    "cache_control": {
+     "type": "ephemeral"
+    },
+    "output_config": {
+     "effort": "medium"
+    },
+    "system": "You are a test agent.",
+    "thinking": {
+     "type": "adaptive"
+    },
+    "tools": [
+     {
+      "name": "bash",
+      "description": "run a command",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "eager_input_streaming": true
+     },
+     {
+      "name": "read",
+      "description": "read a file",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       }
+      },
+      "eager_input_streaming": true
+     }
+    ],
+    "stream": true
+   }
+  },
+  {
+   "name": "output-limit-from-string",
+   "config": {
+    "model": "claude-opus-5-5",
+    "max_output_tokens": "4096"
+   },
+   "items": [
+    {
+     "role": "user",
+     "content": "hello"
+    }
+   ],
+   "request_ends": [],
+   "path": "/v1/messages?beta=true",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2023-06-01",
+    "content-type": "application/json",
+    "x-api-key": "sk-ant-fixture"
+   },
+   "cache_points": [],
+   "request": {
+    "max_tokens": 4096,
+    "messages": [
+     {
+      "role": "user",
+      "content": "hello"
+     }
+    ],
+    "model": "claude-opus-5-5",
+    "cache_control": {
+     "type": "ephemeral"
+    },
+    "output_config": {
+     "effort": "medium"
+    },
+    "system": "You are a test agent.",
+    "thinking": {
+     "type": "adaptive"
+    },
+    "tools": [
+     {
+      "name": "bash",
+      "description": "run a command",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "eager_input_streaming": true
+     },
+     {
+      "name": "read",
+      "description": "read a file",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       }
+      },
+      "eager_input_streaming": true
+     }
+    ],
+    "stream": true
+   }
+  },
+  {
+   "name": "gateway-account-deployment",
+   "config": {
+    "model": "gw-claude-opus-5-5",
+    "accounts": {
+     "gw-": "team-a"
+    }
+   },
+   "items": [
+    {
+     "role": "user",
+     "content": "hello"
+    }
+   ],
+   "request_ends": [],
+   "path": "/v1/messages?beta=true",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2023-06-01",
+    "content-type": "application/json",
+    "x-api-key": "sk-ant-fixture"
+   },
+   "cache_points": [],
+   "request": {
+    "max_tokens": 128000,
+    "messages": [
+     {
+      "role": "user",
+      "content": "hello"
+     }
+    ],
+    "model": "gw/claude-opus-5-5@team-a",
+    "cache_control": {
+     "type": "ephemeral"
+    },
+    "output_config": {
+     "effort": "medium"
+    },
+    "system": "You are a test agent.",
+    "thinking": {
+     "type": "adaptive"
+    },
+    "tools": [
+     {
+      "name": "bash",
+      "description": "run a command",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "eager_input_streaming": true
+     },
+     {
+      "name": "read",
+      "description": "read a file",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       }
+      },
+      "eager_input_streaming": true
+     }
+    ],
+    "stream": true
+   }
+  },
+  {
+   "name": "cache-skips-a-thinking-tail",
+   "config": {
+    "model": "claude-opus-5-5"
+   },
+   "items": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "hello"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "signed",
+       "signature": "sig"
+      }
+     ]
+    }
+   ],
+   "request_ends": [
+    2
+   ],
+   "path": "/v1/messages?beta=true",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2023-06-01",
+    "content-type": "application/json",
+    "x-api-key": "sk-ant-fixture"
+   },
+   "cache_points": [
+    0
+   ],
+   "request": {
+    "max_tokens": 128000,
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "hello",
+        "cache_control": {
+         "type": "ephemeral"
+        }
+       }
+      ]
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "thinking",
+        "thinking": "signed",
+        "signature": "sig"
+       }
+      ]
+     }
+    ],
+    "model": "claude-opus-5-5",
+    "cache_control": {
+     "type": "ephemeral"
+    },
+    "output_config": {
+     "effort": "medium"
+    },
+    "system": "You are a test agent.",
+    "thinking": {
+     "type": "adaptive"
+    },
+    "tools": [
+     {
+      "name": "bash",
+      "description": "run a command",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "eager_input_streaming": true
+     },
+     {
+      "name": "read",
+      "description": "read a file",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       }
+      },
+      "eager_input_streaming": true
+     }
+    ],
+    "stream": true
+   }
+  },
+  {
+   "name": "cache-respects-existing-breakpoints",
+   "config": {
+    "model": "claude-opus-5-5"
+   },
+   "items": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "one",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "two",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "three"
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "four"
+      }
+     ]
+    }
+   ],
+   "request_ends": [
+    4
+   ],
+   "path": "/v1/messages?beta=true",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2023-06-01",
+    "content-type": "application/json",
+    "x-api-key": "sk-ant-fixture"
+   },
+   "cache_points": [
+    2
+   ],
+   "request": {
+    "max_tokens": 128000,
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "one",
+        "cache_control": {
+         "type": "ephemeral"
+        }
+       }
+      ]
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "text",
+        "text": "two",
+        "cache_control": {
+         "type": "ephemeral"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "three",
+        "cache_control": {
+         "type": "ephemeral"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "four"
+       }
+      ]
+     }
+    ],
+    "model": "claude-opus-5-5",
+    "cache_control": {
+     "type": "ephemeral"
+    },
+    "output_config": {
+     "effort": "medium"
+    },
+    "system": "You are a test agent.",
+    "thinking": {
+     "type": "adaptive"
+    },
+    "tools": [
+     {
+      "name": "bash",
+      "description": "run a command",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "eager_input_streaming": true
+     },
+     {
+      "name": "read",
+      "description": "read a file",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       }
+      },
+      "eager_input_streaming": true
+     }
+    ],
+    "stream": true
+   }
+  },
+  {
+   "name": "empty-path",
+   "config": {
+    "model": "claude-opus-5-5",
+    "workdir": "tests/fixtures/anthropic"
+   },
+   "items": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "image",
+       "path": ""
+      }
+     ]
+    }
+   ],
+   "request_ends": [],
+   "path": "/v1/messages?beta=true",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2023-06-01",
+    "content-type": "application/json",
+    "x-api-key": "sk-ant-fixture"
+   },
+   "cache_points": [],
+   "request": {
+    "max_tokens": 128000,
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "[harness] image not sent: missing or invalid source and no local image path."
+       }
+      ]
+     }
+    ],
+    "model": "claude-opus-5-5",
+    "cache_control": {
+     "type": "ephemeral"
+    },
+    "output_config": {
+     "effort": "medium"
+    },
+    "system": "You are a test agent.",
+    "thinking": {
+     "type": "adaptive"
+    },
+    "tools": [
+     {
+      "name": "bash",
+      "description": "run a command",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "eager_input_streaming": true
+     },
+     {
+      "name": "read",
+      "description": "read a file",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       }
+      },
+      "eager_input_streaming": true
+     }
+    ],
+    "stream": true
+   }
+  },
+  {
+   "name": "non-string-path",
+   "config": {
+    "model": "claude-opus-5-5",
+    "workdir": "tests/fixtures/anthropic"
+   },
+   "items": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "image",
+       "path": []
+      }
+     ]
+    }
+   ],
+   "request_ends": [],
+   "path": "/v1/messages?beta=true",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2023-06-01",
+    "content-type": "application/json",
+    "x-api-key": "sk-ant-fixture"
+   },
+   "cache_points": [],
+   "request": {
+    "max_tokens": 128000,
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "[harness] image not sent: missing or invalid source and no local image path."
+       }
+      ]
+     }
+    ],
+    "model": "claude-opus-5-5",
+    "cache_control": {
+     "type": "ephemeral"
+    },
+    "output_config": {
+     "effort": "medium"
+    },
+    "system": "You are a test agent.",
+    "thinking": {
+     "type": "adaptive"
+    },
+    "tools": [
+     {
+      "name": "bash",
+      "description": "run a command",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "eager_input_streaming": true
+     },
+     {
+      "name": "read",
+      "description": "read a file",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       }
+      },
+      "eager_input_streaming": true
+     }
+    ],
+    "stream": true
+   }
+  },
+  {
+   "name": "directory-path",
+   "config": {
+    "model": "claude-opus-5-5",
+    "workdir": "tests/fixtures/anthropic"
+   },
+   "items": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "image",
+       "path": "."
+      }
+     ]
+    }
+   ],
+   "request_ends": [],
+   "path": "/v1/messages?beta=true",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2023-06-01",
+    "content-type": "application/json",
+    "x-api-key": "sk-ant-fixture"
+   },
+   "cache_points": [],
+   "request": {
+    "max_tokens": 128000,
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "[harness] image not sent: '.' does not exist or is not a regular file."
+       }
+      ]
+     }
+    ],
+    "model": "claude-opus-5-5",
+    "cache_control": {
+     "type": "ephemeral"
+    },
+    "output_config": {
+     "effort": "medium"
+    },
+    "system": "You are a test agent.",
+    "thinking": {
+     "type": "adaptive"
+    },
+    "tools": [
+     {
+      "name": "bash",
+      "description": "run a command",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "eager_input_streaming": true
+     },
+     {
+      "name": "read",
+      "description": "read a file",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       }
+      },
+      "eager_input_streaming": true
+     }
+    ],
+    "stream": true
+   }
+  },
+  {
+   "name": "legacy-claude-3-default-limit",
+   "config": {
+    "model": "claude-3-5-sonnet"
+   },
+   "items": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "hello"
+      }
+     ]
+    },
+    {
+     "role": "system",
+     "content": "at end but this model takes none"
+    }
+   ],
+   "request_ends": [],
+   "path": "/v1/messages?beta=true",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2023-06-01",
+    "content-type": "application/json",
+    "x-api-key": "sk-ant-fixture"
+   },
+   "cache_points": [],
+   "request": {
+    "max_tokens": 64000,
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "hello"
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": "at end but this model takes none"
+     }
+    ],
+    "model": "claude-3-5-sonnet",
+    "cache_control": {
+     "type": "ephemeral"
+    },
+    "system": "You are a test agent.",
+    "tools": [
+     {
+      "name": "bash",
+      "description": "run a command",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "eager_input_streaming": true
+     },
+     {
+      "name": "read",
+      "description": "read a file",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       }
+      },
+      "eager_input_streaming": true
+     }
+    ],
+    "stream": true
+   }
+  },
+  {
+   "name": "future-claude-opus-6",
+   "config": {
+    "model": "claude-opus-6",
+    "reasoning_effort": "low"
+   },
+   "items": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "hello"
+      }
+     ]
+    },
+    {
+     "role": "system",
+     "content": "at end and this model takes it"
+    }
+   ],
+   "request_ends": [],
+   "path": "/v1/messages?beta=true",
+   "headers": {
+    "accept": "application/json",
+    "anthropic-version": "2023-06-01",
+    "content-type": "application/json",
+    "x-api-key": "sk-ant-fixture"
+   },
+   "cache_points": [],
+   "request": {
+    "max_tokens": 128000,
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "hello"
+       }
+      ]
+     },
+     {
+      "role": "system",
+      "content": "at end and this model takes it"
+     }
+    ],
+    "model": "claude-opus-6",
+    "cache_control": {
+     "type": "ephemeral"
+    },
+    "output_config": {
+     "effort": "low"
+    },
+    "system": "You are a test agent.",
+    "thinking": {
+     "type": "adaptive"
+    },
+    "tools": [
+     {
+      "name": "bash",
+      "description": "run a command",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "eager_input_streaming": true
+     },
+     {
+      "name": "read",
+      "description": "read a file",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       }
+      },
+      "eager_input_streaming": true
+     }
+    ],
+    "stream": true
+   }
+  }
+ ]
+}

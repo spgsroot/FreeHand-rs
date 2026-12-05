@@ -1,0 +1,24 @@
+[package]
+name = "freehand-asset-generators"
+version = "0.1.2"
+edition = "2024"
+rust-version = "1.98"
+publish = false
+
+# Standalone like crates/freehand-desktop/tools/native-release: maintenance tooling keeps its
+# dependencies out of the freehand runtime workspace.
+[workspace]
+resolver = "3"
+
+[lib]
+name = "asset_generators"
+path = "src/lib.rs"
+
+[[bin]]
+name = "freehand-asset-generators"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"

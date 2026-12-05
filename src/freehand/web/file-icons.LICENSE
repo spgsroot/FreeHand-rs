@@ -1,4 +1,5 @@
-The file-type icons in file-icons.js and their colours in file-icons.css are derived from @pierre/trees 1.0.0
+The file-type icons in crates/freehand-web/src/file_icons.rs and their colours in file-icons.css
+are derived from @pierre/trees 1.0.0
 (https://www.npmjs.com/package/@pierre/trees), Copyright 2025 Pierre Computer Company, under the Apache License 2.0
 below. Changes: the icons were taken out of its sprite sheet, given prefixed ids and drawn inline; three document
 icons from Lucide (ISC License, Copyright (c) Lucide Contributors) were added.

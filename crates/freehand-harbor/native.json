@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "name": "freehand",
+  "version": "0.1.2",
+  "source_revision": null,
+  "release": {
+    "archive": "freehand-{version}-{triple}.tar.gz",
+    "checksums": "SHA256SUMS-cli.txt"
+  },
+  "targets": {
+    "x86_64": {
+      "triple": "x86_64-unknown-linux-gnu",
+      "file": "freehand-linux-x86_64"
+    },
+    "aarch64": {
+      "triple": "aarch64-unknown-linux-gnu",
+      "file": "freehand-linux-aarch64"
+    }
+  }
+}

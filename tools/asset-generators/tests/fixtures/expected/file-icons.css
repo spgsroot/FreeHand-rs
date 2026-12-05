@@ -1,0 +1,17 @@
+/* File-type icon colours: Pierre's palette, from @pierre/trees 1.0.0
+   (Apache License 2.0). Classes, not style attributes, because the page's Content-Security-Policy allows none.
+   Generated with the icons by tools/asset-generators. */
+.fi-rust { --fi-light: #d47628; --fi-dark: #ffa359; }
+.fi-python { --fi-light: #1a85d4; --fi-dark: #69b1ff; }
+.fi-text { --fi-light: #84848a; --fi-dark: #adadb1; }
+.fi-pdf { --fi-light: #d52c36; --fi-dark: #ff6762; }
+.fi-word { --fi-light: #1a85d4; --fi-dark: #69b1ff; }
+.fi-slides { --fi-light: #d47628; --fi-dark: #ffa359; }
+.fi-table { --fi-light: #84848a; --fi-dark: #adadb1; }
+.fi-image { --fi-light: #84848a; --fi-dark: #adadb1; }
+/* drawn filled; the line icons around them (svg.i) would give every shape an outline */
+.file-type[class*=" fi-"] { color: var(--fi-light); stroke: none; }
+:root[data-theme="dark"] .file-type[class*=" fi-"] { color: var(--fi-dark); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .file-type[class*=" fi-"] { color: var(--fi-dark); }
+}

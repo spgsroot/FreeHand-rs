@@ -5,7 +5,8 @@
 ```bash
 freehand login            # Continue with ChatGPT: requests count toward your ChatGPT plan (Plus or Pro)
 freehand login anthropic  # or save an API key instead (also: login openai); it is asked for, never an argument
-freehand status           # which credentials are there
+freehand login copilot    # official GitHub Copilot CLI runtime; needs that runtime installed
+freehand status           # which credentials and providers are there
 cd your/project
 freehand                  # interactive session in this directory
 freehand -c               # continue the last session here (--resume to pick one)
@@ -13,19 +14,24 @@ freehand -p "fix the failing test"   # headless: activity on stderr, the final s
 freehand -p "..." --json  # headless with one JSON event per line on stdout
 freehand -c -p "and now the tests"   # headless: the next message of the last session here (--resume ID for another)
 git diff | freehand -p -  # headless: the task is read from standard input
-freehand check            # a few small live requests that confirm the sign-in works end to end
 freehand --provider anthropic        # Claude through the Anthropic API (ANTHROPIC_API_KEY)
 freehand --provider openai-chat --api-base https://openrouter.ai/api/v1 --model <id> --api-key-env OPENROUTER_API_KEY
 freehand models           # the models you can use (--provider for another provider's, --sync to refresh catalog)
 freehand skills           # the skills a session here is told about
 freehand web              # the same sessions in a browser window (see below)
 freehand mcp              # MCP servers: list, add (--persistent for long-lived stdio), remove (see below)
-freehand sessions         # list (--all), `sessions export <id> [-o page.html]`, `sessions rm <id>`
-freehand stats            # token use over the last 7 days, next to Codex and Claude Code from their local logs
+freehand sessions         # list (--all), `sessions export <id> [-o page.html]`, `sessions rm <id> [-y]`
+freehand trace            # a session's model-call trace: summary, --request N, --verify
+freehand check            # live check of a provider or sign-in with a tiny native agent run
 freehand doctor           # offline environment and security self-check (no API calls)
-freehand gc               # reclaim disk space under ~/.freehand (--days 30, --dry-run)
-freehand update           # upgrade with whichever tool installed Freehand
+freehand gc               # reclaim profile space (--days 30, --dry-run)
+freehand stats            # token use from Freehand, Codex and Claude Code local logs
+freehand update           # upgrade an installed native binary from the latest published release
 ```
+
+`freehand update` upgrades an installed native binary from the latest published release; a source checkout updates
+with `git pull`. The public installer writes only the binary in its bin directory and never writes under
+`~/.freehand`.
 
 Without a ChatGPT sign-in, the OpenAI API key is used: `OPENAI_API_KEY`, or the one saved with
 `freehand login openai`. With nothing to sign in with, an interactive session opens on the choices (continue with
@@ -40,6 +46,7 @@ list back at any time.
 | OpenAI Responses (default) | none | `freehand login` (ChatGPT plan), `freehand login openai` or `OPENAI_API_KEY` |
 | Anthropic Messages | `--provider anthropic` | `freehand login anthropic` or `ANTHROPIC_API_KEY` |
 | OpenAI-compatible Chat Completions | `--provider openai-chat --api-base <url> --api-key-env <VAR>` | the variable you name, or `freehand login --key-env <VAR>` |
+| GitHub Copilot (experimental) | `--provider copilot` | official Copilot runtime plus `freehand login copilot`; see [copilot.md](copilot.md) |
 
 Claude subscriptions cannot be used; Claude models need an API key.
 
@@ -173,6 +180,40 @@ context before that, and a session without servers starts as it always did.
 A server is started (or connected to) for each call, with your permissions, like any other command. Tools are all
 this client asks a server for; a server's own requests (sampling, roots, elicitation) are declined. A repository cannot add servers.
 
+## Traces
+
+A session can keep a lossless model-call trace beside the profile, compatible with the legacy Freehand digest/journal
+format: `~/.freehand/trace/<session>/blobs.jsonl` stores each distinct JSON value once under its SHA-256, and
+`requests.jsonl` stores each request as a frame with the item list replaced by `<items>`, plus the kept item-hash
+prefix and the new hashes. Headers and credentials are never part of a trace. A session directory outside `sessions/`
+keeps its trace in a hidden sibling instead.
+
+```bash
+freehand trace                 # the latest session in this directory: requests, sizes, verification state
+freehand trace <id>            # a specific session
+freehand trace --request 3     # print request 3 exactly as it was sent
+freehand trace --request 3 -o request.json
+freehand trace --verify        # rebuild every request and check its recorded hash
+```
+
+`--verify` reports a mismatch instead of silently accepting a damaged or hand-edited trace.
+
+## Diagnostics and maintenance
+
+- `freehand check [SERVICE]` runs one tiny native turn through the configured provider and key. It lists models when
+  the service allows it, asks the model to call `bash` and read a fixture token, and reports each step. A failure
+  redacts the key. `--provider`, `--api-base`, `--api-key-env`, `--model` and `--effort` override the connection for
+  the check. It consumes real usage; the offline tests never call it.
+- `freehand doctor` checks the profile, permissions, Git, proxies and common environment problems without reading file
+  contents or credential values and without calling a provider.
+- `freehand gc [--days 30] [--dry-run]` removes old trash, outputs, orphan traces and snapshots under the profile. It
+  never follows a symlink and never removes a session another process is working in.
+- `freehand stats [--days 7] [--by-model]` reads Freehand's `.state/meta.json`, the last Codex `token_count` in its
+  local rollout logs, and Claude Code's assistant usage entries deduplicated by message and request id. It uses the
+  built-in price table or the prices `freehand models --sync` saved; it makes no network request.
+- `freehand sessions rm [ID] [-y]` confirms, takes the session lock, and removes the session directory and its trace.
+  A negative answer, no match, a busy session or a symlinked session leaves everything in place.
+
 ## In a browser, and the desktop app
 
 ```bash
@@ -222,6 +263,7 @@ See also the [interface controls guide](web-ui.md) for previews, code wrapping a
 - **The input.** `/` lists the commands, `@` finds a file, `!command` runs in your own shell and shares the output
   with your next message (`!!command` does not share), images are pasted, dropped or attached; a text file attached
   or dropped goes with the message as a fenced block. In the desktop app, other files appear as removable cards
+  (the native Tauri shell lacks the native path/thumbnail bridge in this cutover, so those drops use the browser path)
   with their name, type, size and an optional native preview; the model receives the local path. Hold Shift while
   dropping to insert an editable path instead. Your own commands (below) are listed after `/`. Enter while the
   model works sends the message to its next step, or, with a GPT-6 model at OpenAI, steers the response it is
@@ -267,10 +309,10 @@ The server listens on 127.0.0.1 only and answers only requests that carry the to
 page keeps it in a cookie). Anyone who has that address while the server runs can run commands as you, so do not
 share it, and do not put the port behind a proxy.
 
-The desktop app in [`desktop/`](../desktop/README.md) is a window around this page, with the system's folder dialog,
-an application menu, and a mark in the Dock when a turn ends in the background. Its server keeps running when the
-app quits, so turns that are running carry on, and the app shows them when it opens again; the server ends by itself
-after ten minutes with nothing running and no window open.
+The desktop app in [`crates/freehand-desktop/`](../crates/freehand-desktop/README.md) is a Tauri window around this
+page, with the system's folder dialog, an application menu, and a mark in the Dock when a turn ends in the
+background. Its server keeps running when the app quits, so turns that are running carry on, and the app shows them
+when it opens again; the server ends by itself after ten minutes with nothing running and no window open.
 
 ## Headless runs
 
@@ -320,8 +362,11 @@ What still keeps a mistake small:
 - **Environment.** `shell_environment_policy` in `config.json` keeps variables out of commands, for example
   `{"ignore_default_excludes": false}` to leave out every `*KEY*`, `*SECRET*` and `*TOKEN*` variable
   ([config.md](config.md)).
-- **Hooks.** A `pre_bash` hook in `config.json` sees every command first and can refuse it, which is where a policy
-  of your own goes (for example, no `git push`).
+- **Hooks.** Configured only in `~/.freehand/config.json`, never in a repository. Each hook is a shell command that
+  receives one JSON event on stdin and runs from the session's working directory. `on_session_start`, `post_bash` and
+  `post_turn` are observational; a non-zero `pre_bash` exit blocks the command and returns its stderr (or stdout) to
+  the model as the refusal. Timeouts default to 15 seconds and are clamped to 1–120. See
+  [the hook contract](config.md#commands-trust-and-hooks).
 
 See the [security model](security.md).
 
@@ -349,11 +394,11 @@ is off when the working directory is your home directory.
 
 ## Prices
 
-The cost shown to you and to the model comes from a built-in table of list prices
-(`PRICING` in [`runtime/agent.py`](../src/freehand/runtime/agent.py), with the date each block was read). Providers
-change prices; when the table is out of date, set `pricing_per_token` in a session's `config.json`. A model the table
-does not know shows no cost rather than a wrong one. With a ChatGPT sign-in the figure is what the tokens would cost
-at API prices, not what you are charged.
+The cost shown to you and to the model comes from the bundled models.dev snapshot
+([`src/freehand/model-metadata.json`](../src/freehand/model-metadata.json)) and the prices `freehand models --sync`
+saves in `models.json`. Providers change prices; when the table is out of date, set `pricing_per_token` in a
+session's `config.json`. A model the table does not know shows no cost rather than a wrong one. With a ChatGPT
+sign-in the figure is what the tokens would cost at API prices, not what you are charged.
 
 ## Steering a running response
 

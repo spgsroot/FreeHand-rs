@@ -1,0 +1,6 @@
+/target/
+/python/freehand_harbor_assets/bin/*
+/python/freehand_harbor_assets/manifest.json
+/python/freehand_harbor/*.so
+/python/freehand_harbor/*.dylib
+/python/freehand_harbor/*.pyd

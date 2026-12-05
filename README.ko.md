@@ -8,8 +8,7 @@
 <p align="center">
   <a href="https://microsoft.github.io/FreeHand/"><img alt="Project Page" src="https://img.shields.io/badge/project_page-FreeHand-FF8A2A?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="https://arxiv.org/abs/2612.02442"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-2612.02442-FF4A4A?style=for-the-badge&logo=arxiv&logoColor=white&labelColor=0B0B0C"></a>
-  <a href="https://pypi.org/project/freehand-ai/"><img alt="PyPI" src="https://img.shields.io/pypi/v/freehand-ai?style=for-the-badge&logo=pypi&logoColor=white&labelColor=0B0B0C&color=0E9FD8"></a>
-  <a href="pyproject.toml"><img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10+-D43DD0?style=for-the-badge&logo=python&logoColor=white&labelColor=0B0B0C"></a>
+  <a href="Cargo.toml"><img alt="Native Rust CLI" src="https://img.shields.io/badge/CLI-Rust-3A78FF?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3A78FF?style=for-the-badge&labelColor=0B0B0C"></a>
 </p>
 
@@ -45,31 +44,34 @@ DeepSeek Harness와 비교한 결과, 실행한 모든 설정에서 가장 높�
 
 ## 소식
 
-- **[2026.12]** 📄 [Freehand 논문](https://arxiv.org/abs/2612.02442)을 공개하고 `freehand-ai`를 [PyPI](https://pypi.org/project/freehand-ai/)에 오픈소스로 출시했습니다.
+- **[2026.12]** 📄 [Freehand 논문](https://arxiv.org/abs/2612.02442)을 공개하고 Freehand를 오픈소스로 공개했습니다.
+- **[2026.12]** 🦀 터미널 CLI, 웹 인터페이스, 데스크톱 앱이 네이티브 Rust 코어에서 실행됩니다.
 
 ## 설치
 
-지원 플랫폼은 **macOS와 Linux**입니다. CLI와 웹 인터페이스는 WSL2의 Linux에서도 실행됩니다. **네이티브 Windows는 곧
-지원될 예정입니다.** 데스크톱 빌드는 macOS(Apple Silicon 및 Intel)와 Linux(x64)를 대상으로 하며, 빌드에 관한 자세한
-내용은 [desktop/README.md](desktop/README.md)에 있습니다.
+지원 플랫폼은 **macOS(Apple Silicon 및 Intel)와 Linux(x86_64 및 aarch64)**입니다. CLI와 웹 인터페이스는 WSL2의
+Linux에서도 실행됩니다. **네이티브 Windows는 곧 지원될 예정입니다.** 데스크톱 빌드는 macOS(Apple Silicon 및 Intel)와
+Linux(x64)를 대상으로 하며, 빌드에 관한 자세한 내용은
+[crates/freehand-desktop/README.md](crates/freehand-desktop/README.md)에 있습니다.
 
-macOS 또는 Linux에서는 다음 명령을 실행합니다.
+macOS 또는 Linux에서는 공개 설치 프로그램으로 네이티브 바이너리를 설치합니다(`freehand`를 교체하기 전에 아카이브의
+SHA-256을 확인합니다):
 
 ```bash
 curl -LsSf https://raw.githubusercontent.com/microsoft/FreeHand/main/install.sh | sh
 ```
 
-또는 [PyPI](https://pypi.org/project/freehand-ai/)에서 바로 설치할 수 있습니다(Python 3.10+):
+설치 프로그램에는 POSIX 셸, `mktemp`, `awk`, `tar`, 그리고 `curl` 또는 `wget`이 필요합니다. 다운로드는 `sha256sum` 또는 `shasum`으로
+확인합니다. 쓰는 파일은 `${FREEHAND_BIN_DIR:-${XDG_BIN_HOME:-$HOME/.local/bin}}/freehand` 하나뿐이며
+`FREEHAND_HOME` 아래에는 쓰지 않습니다. `FREEHAND_VERSION`으로 릴리스 태그를 고정하고, `FREEHAND_TARGET`으로 감지된
+대상을 바꾸며, `FREEHAND_ARCHIVE`/`FREEHAND_CHECKSUMS`로 로컬 아카이브와 매니페스트를 지정할 수 있습니다. 릴리스
+매트릭스는 `aarch64-apple-darwin`, `x86_64-apple-darwin`, `x86_64-unknown-linux-gnu`,
+`aarch64-unknown-linux-gnu`를 빌드하며, Linux 아카이브에는 glibc가 필요합니다. 지정한 릴리스에 맞는 아카이브가 아직
+없다면 [개발](#개발)의 소스 빌드 방법을 사용하세요.
 
-```bash
-pip install freehand-ai
-# 또는: uv tool install freehand-ai
-```
-
-이 스크립트는 [uv](https://docs.astral.sh/uv/)가 없으면 먼저 설치한 다음, 전용 Python 3.12와 함께 Freehand를 설치합니다.
-이미 uv가 있다면 `uv tool install --python 3.12 git+https://github.com/microsoft/FreeHand`로 같은 작업을 할 수 있습니다.
-어느 방법으로 설치했든 `freehand update`로 업그레이드할 수 있습니다. Freehand 자체를 개발하려면 [개발](#개발)을
-참조하십시오.
+`freehand update`는 설치된 네이티브 바이너리를 최신 공개 릴리스로 업그레이드합니다. 소스 체크아웃에서는 거부하며,
+릴리스 스크립트를 내려받거나 실행하지 않습니다. 바이너리는 `~/.freehand`(`FREEHAND_HOME`으로 변경) 프로필을 읽고
+씁니다: `config.json`, `auth.json`, 세션, 트레이스, workbench 초안, 프로젝트 작업 공간. 전환 전에 백업하세요.
 
 ## 빠른 시작
 
@@ -97,25 +99,30 @@ freehand web              # the same sessions in a browser window
 
 데스크톱 앱은 선택 사항입니다. 파일, 변경 사항, Git, 터미널이 대화 옆에 표시되며, 세션과 설정을 터미널과 공유하므로 한쪽에서 시작한 세션을 다른 쪽에서 이어갈 수 있습니다.
 
-서명되지 않은 미리 보기 설치 파일(macOS Apple Silicon `.dmg`/`.zip` 및 Linux `.AppImage`, `.deb`, `.rpm`)은
-[GitHub Releases](https://github.com/microsoft/FreeHand/releases)에서 다운로드할 수 있습니다. 서명 및 공증된 macOS
-빌드는 아직 배포되지 않았으므로, **Freehand.app**을 **Applications**로 옮긴 뒤 처음 실행하기 전에 터미널에서 다음 명령을 한 번 실행해 격리 속성을 해제하세요.
+앱은 `freehand web --background --json`을 감싼 Tauri 2 창입니다. 설치 파일(macOS Apple Silicon/Intel `.dmg`,
+Linux x64 `.AppImage`, `.deb`, `.rpm`)은 명시적인 데스크톱 릴리스 워크플로가 빌드하고 워크플로 아티팩트로
+업로드합니다. GitHub Releases에서 내려받을 수 있는 것은 릴리스에 첨부된 아티팩트뿐입니다. 서명, 공증, 네이티브
+업데이트 피드는 이 저장소에서 검증되지 않았으므로 로컬 빌드나 서명되지 않은 미리 보기는 수동 설치로 취급하세요.
+서명되지 않은 macOS 미리 보기를 설치하는 경우 **Freehand.app**을 **Applications**로 옮긴 뒤 처음 실행하기 전에
+격리 속성을 한 번 해제하세요.
 
 ```bash
 xattr -cr /Applications/Freehand.app
 ```
 
-또는 소스에서 직접 빌드할 수도 있습니다. Node 22.12 이상과 [설치](#설치)에서 설치한
-`freehand`가 필요합니다.
+네이티브 앱을 소스에서 빌드하려면 Rust 1.98.1 이상, Tauri CLI 2.13,
+[crates/freehand-desktop/README.md](crates/freehand-desktop/README.md)의 플랫폼 요구 사항, [설치](#설치)에서 설치한
+`freehand`가 필요합니다:
 
 ```bash
-git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/desktop
-npm install
-npm run app        # builds desktop/dist/mac-arm64/Freehand.app; `npm start` runs it without building
+cargo install tauri-cli --version 2.13.0
+git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/crates/freehand-desktop
+cargo run          # a development window; scripts/package.sh builds the installers
 ```
 
-로그인은 앱에서 하거나 `freehand login`으로 할 수 있습니다. 자세한 내용은 [desktop/README.md](desktop/README.md),
-[docs/web-ui.md](docs/web-ui.md), [docs/workbench.md](docs/workbench.md)에 있습니다.
+로그인은 앱에서 하거나 `freehand login`으로 할 수 있습니다. 자세한 내용은
+[crates/freehand-desktop/README.md](crates/freehand-desktop/README.md), [docs/web-ui.md](docs/web-ui.md),
+[docs/workbench.md](docs/workbench.md)에 있습니다.
 
 ## 핵심 아이디어
 
@@ -209,12 +216,15 @@ Freehand는 사용자의 권한으로 동작하는 로컬 도구입니다. 샌�
 
 ```bash
 git clone https://github.com/microsoft/FreeHand.git && cd FreeHand
-uv sync --extra dev
-uv run pyflakes src tests
-uv run pytest -q
+cargo build --release --bin freehand
+cargo test
 ```
 
-코드 구조와 변경 시 지켜야 할 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)와 [AGENTS.md](AGENTS.md)에 있습니다.
+Rust 워크스페이스가 제품 본체입니다. `src/runtime`, `src/storage`, `src/tui`, `src/web`이 에이전트 루프, 프로필,
+터미널, 웹 인터페이스를 담당하고, `crates/freehand-web`이 WebAssembly 페이지를 렌더링하며,
+`crates/freehand-desktop`이 데스크톱 셸을, `crates/freehand-harbor`가 벤치마크 어댑터를 빌드합니다.
+`tools/asset-generators`는 모델 및 아이콘 자산을 오프라인으로 다시 생성합니다. 코드 구조와 변경 시 지켜야 할 규칙은
+[CONTRIBUTING.md](CONTRIBUTING.md)와 [AGENTS.md](AGENTS.md)에 있습니다.
 
 <!-- agentopt-series:start -->
 ## 🧭 AgentOpt 시리즈

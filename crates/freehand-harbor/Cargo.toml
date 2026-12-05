@@ -1,0 +1,21 @@
+[workspace]
+
+[package]
+name = "freehand-harbor"
+version = "0.1.2"
+edition = "2024"
+description = "Harbor host adapter for the native Freehand benchmark binary."
+license = "MIT"
+publish = false
+
+[lib]
+name = "freehand_harbor"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3 = { version = "0.27", features = ["extension-module", "abi3-py39"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+
+[build-dependencies]
+pyo3-build-config = "0.27"

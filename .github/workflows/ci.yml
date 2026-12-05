@@ -27,23 +27,19 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
       - id: scope
-        run: python .github/scripts/ci.py scope
+        run: cargo run --quiet --locked -p freehand-ci -- scope
 
   quality:
-    name: Quick checks
+    name: Workflow checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: "22"
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - run: uv sync --locked --extra dev --python 3.10
-      - run: uv run --no-sync pyflakes src tests .github/scripts
-      - name: Check JS syntax
-        run: for file in desktop/*.js src/freehand/web/*.js; do node --check "$file"; done
       - name: Validate workflow syntax and expressions
         working-directory: ${{ runner.temp }}
         run: |
@@ -52,142 +48,139 @@ jobs:
           echo '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  actionlint.tar.gz' | sha256sum -c
           tar -xzf actionlint.tar.gz actionlint
           ./actionlint -color -shellcheck= -pyflakes= "$GITHUB_WORKSPACE"/.github/workflows/*.yml
-      - name: Check CI contracts and documentation assets
-        run: uv run --no-sync pytest -q tests/test_ci.py tests/test_release_workflows.py tests/test_brand_assets.py
-      - name: Build wheel and source distribution
-        run: uv build
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
+      - name: Test the CI gate helper
+        run: cargo test --locked -p freehand-ci
 
-  core:
-    name: Core (${{ matrix.os }}, Python ${{ matrix.python }})
+  native:
+    name: Native Rust (${{ matrix.os }})
     needs: [scope, quality]
     if: needs.scope.outputs.full == 'true'
-    timeout-minutes: 25
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        python: ["3.10", "3.14"]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
-          node-version: "22"
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - run: uv sync --locked --extra dev --python ${{ matrix.python }}
-      - run: >-
-          uv run --no-sync pytest -q --suite=core
-          --durations=20 --junitxml=test-results/core.xml -o faulthandler_timeout=120
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
+          toolchain: stable
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
+      - name: Check the lockfile is current
+        run: cargo metadata --locked --format-version 1 > /dev/null
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Lint every root target
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Run root native tests
+        run: cargo test --workspace --locked
+      - name: Test the native release publisher
+        if: runner.os == 'Linux'
+        run: |
+          manifest=crates/freehand-desktop/tools/native-release/Cargo.toml
+          cargo fmt --manifest-path "$manifest" --all -- --check
+          cargo metadata --locked --manifest-path "$manifest" --format-version 1 > /dev/null
+          cargo clippy --locked --manifest-path "$manifest" --all-targets -- -D warnings
+          cargo test --locked --manifest-path "$manifest"
+      - name: Test asset generators
+        if: runner.os == 'Linux'
+        run: |
+          manifest=tools/asset-generators/Cargo.toml
+          cargo fmt --manifest-path "$manifest" --all -- --check
+          cargo clippy --locked --manifest-path "$manifest" --all-targets -- -D warnings
+          cargo test --locked --manifest-path "$manifest"
+      - name: Install Tauri test dependencies
+        if: runner.os == 'Linux' && hashFiles('crates/freehand-desktop/Cargo.toml') != ''
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
+            librsvg2-dev libssl-dev build-essential pkg-config
+      - name: Test the Tauri desktop
+        if: hashFiles('crates/freehand-desktop/Cargo.toml') != ''
+        run: |
+          manifest=crates/freehand-desktop/Cargo.toml
+          cargo fmt --manifest-path "$manifest" --all -- --check
+          cargo clippy --locked --manifest-path "$manifest" --all-targets -- -D warnings
+          cargo test --locked --manifest-path "$manifest"
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        if: hashFiles('crates/freehand-harbor/Cargo.toml') != ''
         with:
-          name: core-${{ matrix.os }}-${{ matrix.python }}
-          path: test-results/
-          if-no-files-found: warn
-          retention-days: 7
+          python-version: '3.12'
+      - name: Test the Harbor adapter
+        if: hashFiles('crates/freehand-harbor/Cargo.toml') != ''
+        working-directory: crates/freehand-harbor
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+          cargo test --locked --manifest-path stager/Cargo.toml
+          bash tests/run_host_contract.sh
+      - name: Install wasm-pack
+        if: runner.os == 'Linux'
+        run: cargo install wasm-pack --version 0.15.0 --locked
+      - name: Check the committed Wasm matches its source
+        if: runner.os == 'Linux'
+        run: sh scripts/web-wasm.sh --check
+      - name: Install the CLI from source
+        if: runner.os == 'Linux'
+        run: |
+          root="$RUNNER_TEMP/freehand-source"
+          cargo install --locked --path . --bin freehand --root "$root"
+          FREEHAND_HOME="$(mktemp -d)" "$root/bin/freehand" --version
 
-  browser:
-    name: Browser (${{ matrix.os }}, shard ${{ matrix.shard }}/3)
+  native-browser:
+    name: Native browser (${{ matrix.os }})
     needs: [scope, quality]
     if: needs.scope.outputs.full == 'true'
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        shard: [1, 2, 3]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
-          node-version: "22"
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+          toolchain: stable
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
       - uses: browser-actions/setup-chrome@48ad923757ca74d66703209fe939badbdf80f2f4 # v2
         id: chrome
         with:
           chrome-version: stable
           install-dependencies: true
-      - run: uv sync --locked --extra dev --python 3.10
-      - name: Preserve the macOS Chrome application bundle
+      - name: Prepare Chrome for the native acceptance test
         env:
           CHROME_BINARY: ${{ steps.chrome.outputs.chrome-path }}
-        run: uv run --no-sync python .github/scripts/ci.py chrome
-      - name: Verify browser startup and communication
-        run: uv run --no-sync pytest -q tests/test_browser_driver.py -k browser_connects --require-browser
-      - name: Install MathML font on Linux
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-lmodern
-      - name: Browser interactions and journeys
+        run: cargo run --quiet --locked -p freehand-ci -- chrome
+      - name: Rust native browser acceptance
         env:
-          FREEHAND_UI_ARTIFACTS: test-results/failures
-          FREEHAND_UI_SCREENSHOTS: test-results/screenshots
+          FREEHAND_REQUIRE_BROWSER: "1"
         run: >-
-          uv run --no-sync pytest -q --suite=browser --require-browser --shard=${{ matrix.shard }}/3
-          --durations=20 --junitxml=test-results/browser.xml -o faulthandler_timeout=120
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
-        with:
-          name: browser-${{ matrix.os }}-${{ matrix.shard }}
-          path: test-results/
-          if-no-files-found: warn
-          retention-days: 7
-
-  # The runtime is copied into benchmark containers that may only have Python 3.9 and no packages.
-  runtime-python39:
-    needs: [scope, quality]
-    if: needs.scope.outputs.full == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - run: |
-          uv run --no-project --python 3.9 python -I -c "
-          import sys; sys.path.insert(0, 'src/freehand/runtime')
-          import agent, providers, auth, shellenv, wsclient, calltrace
-          print('runtime imports on', sys.version.split()[0])"
-
-  install-script:
-    needs: [scope, quality]
-    if: needs.scope.outputs.full == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - run: FREEHAND_INSTALL_SPEC="$PWD" sh install.sh
-      - run: ~/.local/bin/freehand --version
-
-  desktop-dependencies:
-    needs: [scope, quality]
-    if: needs.scope.outputs.full == 'true'
-    timeout-minutes: 10
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: desktop/package-lock.json
-      - run: npm ci
-        working-directory: desktop
-      - run: npm audit --audit-level=moderate
-        working-directory: desktop
-      - run: npm run test:build-deps
-        working-directory: desktop
-      - run: npm run test:updates
-        working-directory: desktop
+          cargo test --locked --test web_native_browser --test web_native_dialogs
+          --test web_native_previews --test web_native_settings --test web_native_sidebar --test web_native_workbench
 
   result:
     name: CI result
     if: always()
-    needs: [scope, quality, core, browser, runtime-python39, install-script, desktop-dependencies]
+    needs: [scope, quality, native, native-browser]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
       - name: Require every applicable check to succeed
         env:
           CI_NEEDS: ${{ toJSON(needs) }}
-        run: python .github/scripts/ci.py result
+        run: cargo run --quiet --locked -p freehand-ci -- result

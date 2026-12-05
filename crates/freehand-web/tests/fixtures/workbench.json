@@ -1,0 +1,336 @@
+{
+  "navigation": {
+    "default_section": "files",
+    "sections": [
+      {
+        "key": "files",
+        "label": "Files",
+        "chinese": "文件",
+        "settings": null
+      },
+      {
+        "key": "git",
+        "label": "Git",
+        "chinese": "Git",
+        "settings": null
+      },
+      {
+        "key": "terminal",
+        "label": "Terminal",
+        "chinese": "终端",
+        "settings": null
+      },
+      {
+        "key": "preview",
+        "label": "Web preview",
+        "chinese": "网页预览",
+        "settings": null
+      },
+      {
+        "key": "tasks",
+        "label": "Activity",
+        "chinese": "活动",
+        "settings": null
+      },
+      {
+        "key": "workspaces",
+        "label": "Workspaces",
+        "chinese": "工作空间",
+        "settings": "workspaces"
+      },
+      {
+        "key": "usage",
+        "label": "Usage",
+        "chinese": "用量",
+        "settings": "usage"
+      },
+      {
+        "key": "trash",
+        "label": "Trash",
+        "chinese": "废纸篓",
+        "settings": "trash"
+      },
+      {
+        "key": "skills",
+        "label": "Skills",
+        "chinese": "技能管理",
+        "settings": "skills"
+      },
+      {
+        "key": "appearance",
+        "label": "Appearance",
+        "chinese": "外观",
+        "settings": "appearance"
+      },
+      {
+        "key": "health",
+        "label": "About",
+        "chinese": "关于",
+        "settings": "about"
+      },
+      {
+        "key": "compaction",
+        "label": "Context",
+        "chinese": "上下文",
+        "settings": "context"
+      },
+      {
+        "key": "shortcuts",
+        "label": "Shortcuts",
+        "chinese": "快捷键",
+        "settings": "shortcuts"
+      }
+    ],
+    "panel_tabs": [
+      {
+        "key": "changes",
+        "label": "Changes",
+        "chinese": "改动"
+      },
+      {
+        "key": "files",
+        "label": "Files",
+        "chinese": "文件"
+      },
+      {
+        "key": "git",
+        "label": "Git",
+        "chinese": "Git"
+      },
+      {
+        "key": "preview",
+        "label": "Preview",
+        "chinese": "预览"
+      }
+    ],
+    "panel_tab_order": [
+      "changes",
+      "files",
+      "git",
+      "preview"
+    ],
+    "panel_default": "files",
+    "panel_tab_key": "freehand.panelTab",
+    "last_session_key": "freehand.lastSession",
+    "default_keys": {
+      "new": "Mod+N",
+      "switcher": "Mod+K",
+      "settings": "Mod+,",
+      "sidebar": "Mod+B",
+      "files": "Alt+1",
+      "git": "Alt+2",
+      "terminal": "Mod+J",
+      "tasks": "Alt+4",
+      "health": "Alt+5",
+      "panel": "Mod+Alt+B"
+    },
+    "opens": [
+      {
+        "key": "git",
+        "target": "drawer",
+        "selected": "git",
+        "settings": null
+      },
+      {
+        "key": "terminal",
+        "target": "terminal",
+        "selected": "files",
+        "settings": null
+      },
+      {
+        "key": "appearance",
+        "target": "settings",
+        "selected": "files",
+        "settings": "appearance"
+      },
+      {
+        "key": "health",
+        "target": "settings",
+        "selected": "files",
+        "settings": "about"
+      },
+      {
+        "key": "bogus",
+        "target": "ignored",
+        "selected": "files",
+        "settings": null
+      }
+    ],
+    "routes": [
+      {
+        "hash": "#abc",
+        "last_session": "last",
+        "initial": "abc",
+        "hashchange": "abc"
+      },
+      {
+        "hash": "",
+        "last_session": "last",
+        "initial": "last",
+        "hashchange": null
+      },
+      {
+        "hash": "#",
+        "last_session": "last",
+        "initial": "last",
+        "hashchange": null
+      },
+      {
+        "hash": "#next",
+        "last_session": "",
+        "initial": "next",
+        "hashchange": "next"
+      }
+    ],
+    "links": [
+      {
+        "hash": "",
+        "session": "abc",
+        "open_url": "#abc"
+      },
+      {
+        "hash": "#abc",
+        "session": "abc",
+        "open_url": null
+      },
+      {
+        "hash": "#old",
+        "session": "abc",
+        "open_url": "#abc"
+      }
+    ],
+    "clear": [
+      {
+        "hash": "#abc",
+        "pathname": "/",
+        "url": "/"
+      },
+      {
+        "hash": "",
+        "pathname": "/",
+        "url": null
+      }
+    ]
+  },
+  "state": {
+    "storage": {
+      "mirrored": [
+        "freehand.drafts",
+        "freehand.anything",
+        "folded",
+        "next",
+        "noside"
+      ],
+      "unmirrored": [
+        "sectionsFolded",
+        "freehand",
+        "theme",
+        "sidebar",
+        "drawer",
+        "codeWrap"
+      ],
+      "dictionary": [
+        "freehand.drafts",
+        "freehand.draftImages",
+        "freehand.draftFiles",
+        "freehand.seen"
+      ]
+    },
+    "constants": {
+      "debounce_ms": 150,
+      "request_timeout_ms": 15000,
+      "retry_ms": 5000,
+      "keepalive_max_bytes": 50000
+    },
+    "bootstrap": {
+      "saved": {
+        "freehand.sideWidth": "300"
+      },
+      "local": [
+        [
+          "freehand.drafts",
+          "{\"chat\":\"local\"}"
+        ],
+        [
+          "folded",
+          "[\"pinned\"]"
+        ],
+        [
+          "sectionsFolded",
+          "[\"projects\"]"
+        ]
+      ],
+      "backups": [
+        {
+          "freehand.drafts": {
+            "chat": "local"
+          }
+        },
+        {
+          "folded": "[\"pinned\"]"
+        }
+      ],
+      "changes": {
+        "freehand.drafts": {
+          "chat": "local"
+        },
+        "folded": "[\"pinned\"]"
+      },
+      "seq": 1,
+      "keepalive": false
+    },
+    "delta": {
+      "first_changes": {
+        "freehand.drafts": {
+          "a": "first"
+        }
+      },
+      "first_seq": 1,
+      "leaving_changes": {
+        "freehand.drafts": {
+          "a": "latest",
+          "b": "second"
+        }
+      },
+      "leaving_seq": 2,
+      "leaving_keepalive": true
+    },
+    "removal": {
+      "first_changes": {
+        "freehand.drafts": {
+          "a": "old",
+          "b": "remove me"
+        },
+        "freehand.lastSession": "\"old\""
+      },
+      "retry_changes": {
+        "freehand.drafts": {
+          "a": "new",
+          "b": null,
+          "c": "new chat"
+        },
+        "freehand.lastSession": null
+      },
+      "retry_seq": 2,
+      "failed_error": "Changes have not synced to the local service: Failed to fetch. Retrying automatically; keep this window open or export your draft.",
+      "recovered": true,
+      "final_error": "",
+      "last_report": ""
+    },
+    "timeout": {
+      "error": "Changes have not synced to the local service: the local service did not respond. Retrying automatically; keep this window open or export your draft.",
+      "retry_changes": {
+        "freehand.drafts": {
+          "chat": "keep this"
+        }
+      },
+      "recovered_error": ""
+    },
+    "desktop_backup": {
+      "error": "Desktop recovery backup could not be saved. Check disk space.",
+      "reports": [
+        "Desktop recovery backup could not be saved. Check disk space."
+      ]
+    }
+  }
+}

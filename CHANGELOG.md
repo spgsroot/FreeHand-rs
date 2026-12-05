@@ -6,6 +6,69 @@ All notable changes to Freehand are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+- The Rust CLI can start and reuse the local web daemon and export saved sessions as Markdown or HTML.
+- The Rust CLI can run a prompt with `--print` or open an interactive session and continue a saved conversation.
+- The Rust CLI accepts per-run provider and model flags and can fork a saved conversation.
+- The Rust terminal offers slash completion and commands to manage sessions, models, effort, usage and exports.
+- The native terminal can inspect, undo and rewind changes, edit context, and apply theme and reasoning settings.
+- The Rust CLI manages ChatGPT sign-ins and saved API keys, and lists models or syncs the model catalog.
+- The Rust `freehand skills` command lists personal skills and includes project skills only for trusted folders.
+- The Rust CLI removes saved sessions, checks the local environment, reclaims profile space, and reports token usage.
+- Native CLI packages have verified checksums. `freehand update` upgrades installed binaries without replacing
+  a working installation on failure.
+- The Rust CLI runs staged Responses, Chat Completions, and Anthropic benchmark sessions without a Python runtime.
+- The native web server serves the workbench page and reads sessions, settings, and drafts from the same profile.
+  Draft changes are saved in revision order across tabs.
+- The Rust CLI manages MCP servers in the profile and can list their tools and call them over stdio or HTTP.
+- The native web server previews linked files and serves HTML previews on a separate local origin.
+- The native web interface renders Markdown, code, diffs, and file icons with Rust and WebAssembly.
+- Native web settings save preferences, connection profiles and endpoint keys, and report health and model metadata.
+- The native browser can manage sign-ins, discover connection models, and edit skills.
+- The native workbench runs project scripts, promotes workspaces, saves files without overwriting existing copies,
+  and supports local and confirmed remote Git operations.
+- The native workbench draws Usage, Workspaces, Trash, Activity, Web preview, Context, command limits and About in
+  Rust, and the Rust shell owns the page shortcuts, appearance and draft-storage status.
+- The native Models settings add, sign in to, edit and remove saved connections in Rust, and the workbench
+  service answers its Usage, Activity, Workspace, Trash, restore and cleanup requests.
+- Advanced connection settings edit per-model overrides, processing tiers and available models with catalog limits;
+  Activity shows the working step, Usage keeps both note languages, and diagnostics redact the home folder.
+- A native desktop drop attaches each file once; holding Shift inserts its path without reading its contents.
+- The native web server creates sessions after a trust decision, streams and interrupts turns, and reloads history.
+- The native web workbench runs integrated shells in a PTY and renders their output with Rust and WebAssembly.
+- The native web page uses Rust and WebAssembly for its composer, saved UI state, and conversation timeline.
+- The native model picker uses bundled brand icons without requesting them from a remote service.
+- Native web conversations can queue a message, take it back by ID, and display stored and queued attachments.
+- The native CLI and web service share the per-session lock, preventing two processes from editing one transcript.
+- Native web conversations record file changes per turn and can rewind the conversation, the files, or both.
+- Native terminal and headless sessions preserve replies and Bash output in Markdown and HTML exports.
+- Native turns retry recoverable provider failures, show backoff in the terminal and browser, and do not rerun tools.
+- Model discovery keeps the ChatGPT sign-in token on the default OpenAI endpoint.
+- Native turns use ChatGPT sign-ins on the official endpoint, support the official Copilot runtime, and can compact
+  context when enabled without losing the original transcript.
+- Rust benchmark runs preserve Bash output paths and exit status in the session journal.
+- The Tauri desktop app bundles the Rust service and supports signed updates for macOS and Linux AppImage.
+- Terminal `/resume` keeps the run's `--model` and `--effort` overrides without changing the saved session settings.
+- Native web conversations render replies, tools and timeline entries in Rust, and support rename, archive, branch,
+  context, session configuration, shared shell output, and discovery of models, files and MCP tools.
+- Native web turns can steer a running Responses WebSocket turn, or queue the message when steering is unavailable.
+- Native desktop drops preserve local file paths, and system notifications can reopen the originating session.
+- The native release checks and packages CLI and desktop artifacts together; release creation remains manual.
+- Native `freehand trace` rebuilds recorded requests, and `freehand check` verifies a configured provider.
+- Native web settings apply between turns, and enabled follow-up suggestions can be cancelled.
+- Native CLI and web sessions run profile hooks, including Bash refusal and turn completion.
+- Native terminal and web conversations can generate a title without overwriting a manual rename.
+- The Tauri app opens local development previews in a separate window without Freehand commands.
+- Browser language selection, splash, welcome motion, and editor interactions use Rust and WebAssembly.
+- Native terminal and web model changes preserve conversation history when a gateway switches provider APIs.
+- The native browser can sign in to Copilot through the official runtime and list its available models.
+- The native browser starts worktree sessions on the selected branch and base without switching the source checkout.
+- The native terminal supports Vim input, mouse selection, scrollback, and automatic themes.
+
+### Removed
+- The Python application package and Electron desktop app are replaced by the native CLI and Tauri app.
+  Existing profiles do not need to be moved.
+
 ## [0.1.2] - 2026-12-04
 
 ### Added

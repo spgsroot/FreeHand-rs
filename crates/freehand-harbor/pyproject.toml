@@ -1,0 +1,24 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "freehand-harbor"
+version = "0.1.2"
+description = "Harbor host adapter for the native Freehand benchmark binary."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+classifiers = ["Programming Language :: Rust", "Programming Language :: Python :: 3"]
+dependencies = []
+
+[tool.maturin]
+module-name = "freehand_harbor._native"
+python-source = "python"
+features = ["pyo3/extension-module"]
+strip = true
+include = [
+  { path = "python/freehand/**/*", format = "wheel" },
+  { path = "python/freehand_harbor_assets/**/*", format = "wheel" },
+  { path = "native.json", format = "wheel" },
+]

@@ -1,0 +1,45 @@
+{
+  "alpha": {
+    "models": {
+      "same": {"limit": {"context": 96000, "output": 12000}, "modalities": {"input": ["text", "image"]}, "reasoning": true, "family": "alpha-family"},
+      "maker/same": {"limit": {"context": 64000, "output": 8000}, "modalities": {"input": ["text"]}, "reasoning": false, "family": "alpha-family"},
+      "maker/other": {"limit": {"context": 72000, "output": 9000}, "modalities": {"input": ["image", "text"]}, "reasoning": true, "family": "other-family"},
+      "conflict": {"limit": {"context": 90000, "output": 14000}, "modalities": {"input": ["text", "image"]}, "reasoning": true},
+      "invalid": "bad",
+      "float": {"limit": {"context": 1.5, "output": true}, "modalities": {"input": []}, "reasoning": "true"},
+      "huge": {"limit": {"context": 100000001, "output": -1}}
+    }
+  },
+  "beta": {
+    "models": {
+      "conflict": {"limit": {"context": 45000, "output": 7000}, "modalities": {"input": ["text"]}, "reasoning": false},
+      "no-limits": {"modalities": {"input": ["text"]}}
+    }
+  },
+  "anthropic": {
+    "models": {
+      "claude-opus-4-5": {"limit": {"context": 200000, "output": 64000}, "modalities": {"input": ["text", "image"]}, "reasoning": true, "family": "claude-opus"},
+      "claude-sonnet-4-5-20250929": {"limit": {"context": 200000, "output": 64000}, "modalities": {"input": ["text", "image"]}, "reasoning": true, "family": "claude-sonnet"}
+    }
+  },
+  "openai": {
+    "models": {
+      "gpt-5.2": {"limit": {"context": 400000, "output": 128000}, "modalities": {"input": ["text", "image"]}, "reasoning": true, "family": "gpt"},
+      "o3-mini": {"limit": {"context": 200000, "output": 100000}, "modalities": {"input": ["text"]}, "reasoning": true, "family": "o"}
+    }
+  },
+  "openrouter": {
+    "models": {
+      "anthropic/claude-opus-4.5": {"limit": {"context": 200000, "output": 64000}, "modalities": {"input": ["text"]}, "reasoning": true, "family": "claude-opus"},
+      "meta-llama/llama-4-maverick": {"limit": {"context": 128000, "output": 8192}, "modalities": {"input": ["text"]}, "reasoning": false, "family": "llama"},
+      "x-ai/grok-4": {"limit": {"context": 256000, "output": 64000}, "modalities": {"input": ["text"]}, "reasoning": true, "family": "grok"},
+      "qwen/qwen3-coder": {"limit": {"context": 262144, "output": 32768}, "modalities": {"input": ["text"]}, "reasoning": false, "family": "qwen3"}
+    }
+  },
+  "groq": {
+    "models": {
+      "llama-3.3-70b-versatile": {"limit": {"context": 131072, "output": 32768}, "modalities": {"input": ["text"]}, "reasoning": false, "family": "llama"}
+    }
+  },
+  "empty-provider": {"models": []}
+}

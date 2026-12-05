@@ -1,0 +1,21 @@
+{
+  "name": "esc-cancel",
+  "runs": [
+    {
+      "steps": [
+        "keep",
+        "\u001b",
+        {"send": "\u001b", "delay_ms": 120},
+        "\u001b[A",
+        "\r",
+        "\u0004"
+      ],
+      "events": [
+        {"event": "cancel"},
+        {"event": "submit", "text": "keep"},
+        {"event": "exit"}
+      ],
+      "screen": ["keep"]
+    }
+  ]
+}

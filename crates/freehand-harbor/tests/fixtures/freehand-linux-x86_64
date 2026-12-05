@@ -1,0 +1,21 @@
+#!/bin/sh
+# Offline stand-in for the native Freehand CLI in the fake container.
+set -eu
+[ "${1:?}" = "benchmark" ]
+session=${2:?}
+[ "$session" = "$FREEHAND_SESSION" ]
+[ -f "$session/prompt.md" ]
+[ -f "$session/config.json" ]
+[ -f "$session/task.md" ]
+grep -q '"stream": false' "$session/config.json"
+grep -q '"prompt_cache_key": false' "$session/config.json"
+grep -q '"auth": "api_key"' "$session/config.json"
+grep -q 'cwd: /app' "$session/task.md"
+grep -q 'Do the thing' "$session/task.md"
+mkdir -p "$session/log" "$session/.state"
+printf 'x86_64 native benchmark observed\n' > "$session/log/arch.txt"
+cat > "$session/.state/meta.json" <<'JSON'
+{"turn": 2, "t0": 1.5, "status": "done", "model_calls": 2, "input_tokens": 123,
+ "cached_tokens": 7, "cache_write_tokens": 0, "output_tokens": 45, "cost_usd": 0.125}
+JSON
+exit 0

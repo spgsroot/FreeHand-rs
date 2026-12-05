@@ -1,5 +1,5 @@
 model-icons.json holds the brand icons of model names and the index they are looked up in, written by
-scripts/model-icons.py from two sources, both under the MIT License below:
+tools/asset-generators from two sources, both under the MIT License below:
 
 - the icons: @lobehub/icons-static-svg (https://github.com/lobehub/lobe-icons), Copyright (c) 2023 LobeHub. Changes:
   only the icons a model name leads to are kept, and whitespace between their tags is removed;

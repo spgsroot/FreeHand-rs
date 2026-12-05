@@ -8,8 +8,7 @@
 <p align="center">
   <a href="https://microsoft.github.io/FreeHand/"><img alt="Project Page" src="https://img.shields.io/badge/project_page-FreeHand-FF8A2A?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="https://arxiv.org/abs/2612.02442"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-2612.02442-FF4A4A?style=for-the-badge&logo=arxiv&logoColor=white&labelColor=0B0B0C"></a>
-  <a href="https://pypi.org/project/freehand-ai/"><img alt="PyPI" src="https://img.shields.io/pypi/v/freehand-ai?style=for-the-badge&logo=pypi&logoColor=white&labelColor=0B0B0C&color=0E9FD8"></a>
-  <a href="pyproject.toml"><img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10+-D43DD0?style=for-the-badge&logo=python&logoColor=white&labelColor=0B0B0C"></a>
+  <a href="Cargo.toml"><img alt="Native Rust CLI" src="https://img.shields.io/badge/CLI-Rust-3A78FF?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3A78FF?style=for-the-badge&labelColor=0B0B0C"></a>
 </p>
 
@@ -43,30 +42,35 @@ Codex、Claude Code、Gemini CLI、OpenCode、Pi、DeepSeek Harness と比較し
 
 ## ニュース
 
-- **[2026.12]** 📄 [Freehand の論文](https://arxiv.org/abs/2612.02442) を公開し、`freehand-ai` を [PyPI](https://pypi.org/project/freehand-ai/) でオープンソース化しました。
+- **[2026.12]** 📄 [Freehand の論文](https://arxiv.org/abs/2612.02442) を公開し、Freehand をオープンソース化しました。
+- **[2026.12]** 🦀 ターミナル CLI、Web インターフェイス、デスクトップアプリがネイティブ Rust コアで動作します。
 
 ## インストール
 
-対応プラットフォームは **macOS と Linux** です。CLI と Web インターフェイスは WSL2 上の
-Linux でも動作します。**Windows へのネイティブ対応は近日予定です**。デスクトップ版のビルド対象は macOS（Apple Silicon と
-Intel）と Linux（x64）です。ビルドの詳細は [desktop/README.md](desktop/README.md) を参照してください。
+対応プラットフォームは **macOS（Apple Silicon と Intel）および Linux（x86_64 と aarch64）** です。CLI と Web
+インターフェイスは WSL2 上の Linux でも動作します。**Windows へのネイティブ対応は近日予定です**。デスクトップ版のビルド対象は
+macOS（Apple Silicon と Intel）と Linux（x64）です。ビルドの詳細は
+[crates/freehand-desktop/README.md](crates/freehand-desktop/README.md) を参照してください。
 
-macOS または Linux の場合：
+macOS または Linux では、公開インストーラーでネイティブバイナリをインストールします（`freehand` を置き換える前に
+アーカイブの SHA-256 を検証します）：
 
 ```bash
 curl -LsSf https://raw.githubusercontent.com/microsoft/FreeHand/main/install.sh | sh
 ```
 
-または [PyPI](https://pypi.org/project/freehand-ai/) から直接インストール（Python 3.10+）：
+インストーラーには POSIX シェル、`mktemp`、`awk`、`tar`、および `curl` または `wget` が必要です。ダウンロードは `sha256sum` または
+`shasum` で検証します。書き込むのは `${FREEHAND_BIN_DIR:-${XDG_BIN_HOME:-$HOME/.local/bin}}/freehand` だけで、
+`FREEHAND_HOME` の下には書き込みません。`FREEHAND_VERSION` でリリースタグを固定し、`FREEHAND_TARGET` で検出した
+ターゲットを上書きし、`FREEHAND_ARCHIVE`/`FREEHAND_CHECKSUMS` でローカルのアーカイブとマニフェストを指定できます。
+リリースマトリクスは `aarch64-apple-darwin`、`x86_64-apple-darwin`、`x86_64-unknown-linux-gnu`、
+`aarch64-unknown-linux-gnu` をビルドします。Linux のアーカイブには glibc が必要です。指定したリリースに
+対応するアーカイブがない場合は、[開発](#開発)の手順でソースからビルドしてください。
 
-```bash
-pip install freehand-ai
-# または: uv tool install freehand-ai
-```
-
-このスクリプトは、[uv](https://docs.astral.sh/uv/) がなければ先にインストールし、続いて専用の Python 3.12 とともに
-Freehand をインストールします。uv がすでにある場合は、`uv tool install --python 3.12 git+https://github.com/microsoft/FreeHand` で同じことができます。どちらの方法でも
-`freehand update` でアップグレードできます。Freehand 自体の開発については、[開発](#開発)を参照してください。
+`freehand update` はインストール済みのネイティブバイナリを最新の公開リリースへ更新します。ソースチェックアウトでは
+拒否され、リリースのスクリプトをダウンロードしたり実行したりしません。バイナリは `~/.freehand`
+（`FREEHAND_HOME` で変更）のプロフィールを読み書きします：`config.json`、`auth.json`、セッション、トレース、
+workbench の下書き、プロジェクトのワークスペース。切り替える前にバックアップしてください。
 
 ## クイックスタート
 
@@ -94,25 +98,30 @@ freehand web              # the same sessions in a browser window
 
 デスクトップアプリは必須ではありません。ファイル、変更内容、Git、ターミナルが会話の横に並び、セッションと設定はターミナル版と共有されるため、一方で始めたセッションをもう一方で続けられます。
 
-未署名のプレビュー版インストーラー（macOS Apple Silicon 向け `.dmg`/`.zip` および Linux 向け `.AppImage`、`.deb`、`.rpm`）は
-[GitHub Releases](https://github.com/microsoft/FreeHand/releases) からダウンロードできます。署名・公証済みの macOS
-ビルドはまだ公開していないため、**Freehand.app** を **Applications** にドラッグした後、初回起動前にターミナルで一度だけ次を実行して検疫属性を解除してください：
+アプリは `freehand web --background --json` を包む Tauri 2 ウィンドウです。インストーラー（macOS Apple Silicon/Intel の
+`.dmg`、Linux x64 の `.AppImage`、`.deb`、`.rpm`）は明示的なデスクトップリリースワークフローがビルドし、
+ワークフローの成果物としてアップロードされます。GitHub Releases からダウンロードできるのは、リリースに添付された
+成果物だけです。署名、公証、ネイティブ更新フィードはこのリポジトリでは検証されていないため、ローカルビルドや未署名の
+プレビューは手動インストールとして扱ってください。未署名の macOS プレビューをインストールする場合は、
+**Freehand.app** を **Applications** にドラッグし、初回起動前に検疫属性を一度だけ解除してください：
 
 ```bash
 xattr -cr /Applications/Freehand.app
 ```
 
-ソースからビルドすることもできます（Node 22.12 以降と、[インストール](#インストール)の手順で導入した
-`freehand` が必要です）。
+ネイティブアプリをソースからビルドするには（Rust 1.98.1 以降、Tauri CLI 2.13、
+[crates/freehand-desktop/README.md](crates/freehand-desktop/README.md) のプラットフォーム要件、
+[インストール](#インストール)で導入した `freehand` が必要です）：
 
 ```bash
-git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/desktop
-npm install
-npm run app        # builds desktop/dist/mac-arm64/Freehand.app; `npm start` runs it without building
+cargo install tauri-cli --version 2.13.0
+git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/crates/freehand-desktop
+cargo run          # a development window; scripts/package.sh builds the installers
 ```
 
 サインインはアプリから行うか、`freehand login` を使用します。詳しくは
-[desktop/README.md](desktop/README.md)、[docs/web-ui.md](docs/web-ui.md)、[docs/workbench.md](docs/workbench.md) を参照してください。
+[crates/freehand-desktop/README.md](crates/freehand-desktop/README.md)、[docs/web-ui.md](docs/web-ui.md)、
+[docs/workbench.md](docs/workbench.md) を参照してください。
 
 ## 考え方
 
@@ -198,12 +207,15 @@ Freehand は、ユーザーの権限で動作するローカルツールです�
 
 ```bash
 git clone https://github.com/microsoft/FreeHand.git && cd FreeHand
-uv sync --extra dev
-uv run pyflakes src tests
-uv run pytest -q
+cargo build --release --bin freehand
+cargo test
 ```
 
-コードの構成と変更時のルールは、[CONTRIBUTING.md](CONTRIBUTING.md) と [AGENTS.md](AGENTS.md) に記載しています。
+Rust ワークスペースが製品本体です。`src/runtime`、`src/storage`、`src/tui`、`src/web` がエージェントループ、
+プロフィール、ターミナル、Web インターフェイスを担い、`crates/freehand-web` が WebAssembly ページを描画し、
+`crates/freehand-desktop` がデスクトップシェルを、`crates/freehand-harbor` がベンチマークアダプターをビルドします。
+`tools/asset-generators` はモデルとアイコンのアセットをオフラインで再生成します。コードの構成と変更時のルールは、
+[CONTRIBUTING.md](CONTRIBUTING.md) と [AGENTS.md](AGENTS.md) に記載しています。
 
 <!-- agentopt-series:start -->
 ## 🧭 AgentOpt シリーズ

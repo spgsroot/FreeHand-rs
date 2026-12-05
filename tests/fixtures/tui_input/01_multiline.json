@@ -1,0 +1,21 @@
+{
+  "name": "multiline",
+  "runs": [
+    {
+      "steps": [
+        "hello",
+        "\u001b[13;2u",
+        "world",
+        "\u001b[27;2;13~",
+        "again",
+        "\r",
+        "\u0004"
+      ],
+      "events": [
+        {"event": "submit", "text": "hello\nworld\nagain"},
+        {"event": "exit"}
+      ],
+      "screen": ["› hello", "world", "again"]
+    }
+  ]
+}

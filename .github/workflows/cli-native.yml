@@ -1,0 +1,120 @@
+name: Native CLI release
+
+# Runs the shared checks (unless the caller already did), builds the four native CLI archives, verifies the merged
+# SHA256SUMS-cli.txt, and uploads one artifact. The desktop release workflow calls this as a reusable job and adds
+# the artifact to its single native draft. This workflow never creates or uploads a GitHub release itself.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+  workflow_call:
+    inputs:
+      checks:
+        description: Run the shared checks in this workflow
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-cli-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    if: inputs.checks != false
+    uses: ./.github/workflows/ci.yml
+
+  package:
+    name: Package ${{ matrix.target }}
+    needs: checks
+    if: always() && (needs.checks.result == 'success' || inputs.checks == false)
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            target: aarch64-apple-darwin
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
+      - name: Require the tag to match the workspace version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\([^"]*\)"/\1/p' Cargo.toml)
+          test "v$version" = "$GITHUB_REF_NAME" || {
+            echo "tag $GITHUB_REF_NAME does not match version $version"; exit 1;
+          }
+      - name: Build the versioned archive and checksum manifest
+        run: sh scripts/package-cli.sh --target "${{ matrix.target }}"
+      - name: Verify the archive before upload
+        run: |
+          test "$(ls -1A dist | wc -l | tr -d ' ')" -eq 2
+          (cd dist && shasum -a 256 -c SHA256SUMS-cli.txt)
+      - name: Smoke-test the archive with an isolated profile
+        run: |
+          root=$(mktemp -d)
+          tar -xzf dist/freehand-*-"${{ matrix.target }}".tar.gz -C "$root"
+          FREEHAND_HOME="$(mktemp -d)" "$root"/*/freehand --version
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: freehand-cli-${{ matrix.target }}
+          path: |
+            dist/*.tar.gz
+            dist/SHA256SUMS-cli.txt
+          if-no-files-found: error
+
+  checksums:
+    name: Verify CLI artifacts
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: freehand-cli-*
+          path: artifacts
+      - name: Join and verify the release assets
+        run: |
+          version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\([^"]*\)"/\1/p' Cargo.toml)
+          mkdir dist
+          find artifacts -name '*.tar.gz' -exec cp {} dist/ \;
+          cat artifacts/*/SHA256SUMS-cli.txt | LC_ALL=C sort > dist/SHA256SUMS-cli.txt
+          expected=$(printf '%s\n' \
+            "freehand-$version-aarch64-apple-darwin.tar.gz" \
+            "freehand-$version-x86_64-apple-darwin.tar.gz" \
+            "freehand-$version-x86_64-unknown-linux-gnu.tar.gz" \
+            "freehand-$version-aarch64-unknown-linux-gnu.tar.gz" \
+            "SHA256SUMS-cli.txt" | LC_ALL=C sort)
+          test "$(ls -1 dist | LC_ALL=C sort)" = "$expected" || {
+            echo "release assets do not match the four supported targets"; exit 1;
+          }
+          (cd dist && shasum -a 256 -c SHA256SUMS-cli.txt)
+      - name: Install the Linux x64 archive through the release installer
+        run: |
+          version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\([^"]*\)"/\1/p' Cargo.toml)
+          FREEHAND_ARCHIVE="$PWD/dist/freehand-$version-x86_64-unknown-linux-gnu.tar.gz" \
+          FREEHAND_CHECKSUMS="$PWD/dist/SHA256SUMS-cli.txt" \
+          FREEHAND_TARGET=x86_64-unknown-linux-gnu \
+          FREEHAND_BIN_DIR="$RUNNER_TEMP/freehand-cli" \
+          FREEHAND_HOME="$(mktemp -d)" \
+          sh install.sh
+          "$RUNNER_TEMP/freehand-cli/freehand" --version
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: freehand-cli-archives
+          path: dist/
+          if-no-files-found: error

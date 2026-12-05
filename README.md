@@ -8,8 +8,7 @@
 <p align="center">
   <a href="https://microsoft.github.io/FreeHand/"><img alt="Project Page" src="https://img.shields.io/badge/project_page-FreeHand-FF8A2A?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="https://arxiv.org/abs/2612.02442"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-2612.02442-FF4A4A?style=for-the-badge&logo=arxiv&logoColor=white&labelColor=0B0B0C"></a>
-  <a href="https://pypi.org/project/freehand-ai/"><img alt="PyPI" src="https://img.shields.io/pypi/v/freehand-ai?style=for-the-badge&logo=pypi&logoColor=white&labelColor=0B0B0C&color=0E9FD8"></a>
-  <a href="pyproject.toml"><img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10+-D43DD0?style=for-the-badge&logo=python&logoColor=white&labelColor=0B0B0C"></a>
+  <a href="Cargo.toml"><img alt="Native Rust CLI" src="https://img.shields.io/badge/CLI-Rust-3A78FF?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3A78FF?style=for-the-badge&labelColor=0B0B0C"></a>
 </p>
 
@@ -43,30 +42,35 @@ them well: with weaker models, traditional harnesses still do better ([Results](
 
 ## News
 
-- **[2026.12]** 📄 Released the [Freehand paper](https://arxiv.org/abs/2612.02442) and open-sourced `freehand-ai` on [PyPI](https://pypi.org/project/freehand-ai/).
+- **[2026.12]** 📄 Released the [Freehand paper](https://arxiv.org/abs/2612.02442) and open-sourced Freehand.
+- **[2026.12]** 🦀 The terminal CLI, browser interface and desktop app now run on the native Rust core.
 
 ## Install
 
-Supported platforms: **macOS and Linux**. The CLI and web interface also run in Linux under WSL2.
-**Native Windows: coming soon.** Desktop builds target macOS (Apple Silicon and Intel) and Linux (x64);
-see [desktop/README.md](desktop/README.md) for build details.
+Supported platforms: **macOS (Apple Silicon and Intel) and Linux (x86_64 and aarch64)**. The CLI and web
+interface also run in Linux under WSL2. **Native Windows: coming soon.** Desktop builds target macOS (Apple Silicon
+and Intel) and Linux (x64); see [crates/freehand-desktop/README.md](crates/freehand-desktop/README.md) for build
+details.
 
-On macOS or Linux:
+On macOS or Linux, install the native binary with the public installer (it verifies the archive's SHA-256 before
+replacing `freehand`):
 
 ```bash
 curl -LsSf https://raw.githubusercontent.com/microsoft/FreeHand/main/install.sh | sh
 ```
 
-Or install from [PyPI](https://pypi.org/project/freehand-ai/) (Python 3.10+):
+The installer needs a POSIX shell, `mktemp`, `awk`, `tar`, and `curl` or `wget`; it verifies the download with
+`sha256sum` or `shasum`. It writes only
+`${FREEHAND_BIN_DIR:-${XDG_BIN_HOME:-$HOME/.local/bin}}/freehand` and never writes under `FREEHAND_HOME`. `FREEHAND_VERSION` pins a release tag, `FREEHAND_TARGET` overrides the detected target, and
+`FREEHAND_ARCHIVE`/`FREEHAND_CHECKSUMS` install a local archive and checksum manifest. The release matrix builds
+`aarch64-apple-darwin`, `x86_64-apple-darwin`, `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu`; Linux
+archives need glibc. If the release you point at does not carry the matching archive yet, build from source as shown
+in [Development](#development).
 
-```bash
-pip install freehand-ai
-# or: uv tool install freehand-ai
-```
-
-The script installs [uv](https://docs.astral.sh/uv/) if it is missing, then Freehand with its own Python 3.12. If you
-already have uv, the same thing is `uv tool install --python 3.12 git+https://github.com/microsoft/FreeHand`.
-`freehand update` upgrades the uv tool installation. To work on Freehand itself, see [Development](#development).
+`freehand update` upgrades an installed native binary from the latest published release; it refuses a source checkout
+and never downloads or executes a release script. The binary reads and writes the profile under `~/.freehand`
+(`FREEHAND_HOME` overrides it): `config.json`, `auth.json`, sessions, traces, workbench drafts and project
+workspaces. Back the profile up before switching.
 
 ## Quick start
 
@@ -95,25 +99,29 @@ Every command, key, slash command and setting is in [docs/usage.md](docs/usage.m
 The desktop app is optional. It puts files, changes, Git and a terminal next to the conversation, and shares its
 sessions and settings with the terminal, so a session started in one continues in the other.
 
-Unsigned preview installers (macOS Apple Silicon `.dmg`/`.zip` and Linux `.AppImage`, `.deb` and `.rpm`) are
-available on [GitHub Releases](https://github.com/microsoft/FreeHand/releases). Because signed and notarized macOS
-builds are not published yet, drag **Freehand.app** into **Applications** and clear the quarantine attribute once
-before opening:
+The app is a Tauri 2 window around `freehand web --background --json`. Installers (macOS Apple Silicon and Intel
+`.dmg`; Linux x64 `.AppImage`, `.deb` and `.rpm`) are built by the explicit desktop release workflow; publishing is
+a manual draft step and only assets attached to a release are downloadable from
+[GitHub Releases](https://github.com/microsoft/FreeHand/releases). Signing, notarization and the public updater feed
+are not verified in this repository, so treat locally built or unsigned previews as manual installs. If you install
+an unsigned macOS preview, drag **Freehand.app** into **Applications** and clear the quarantine attribute once:
 
 ```bash
 xattr -cr /Applications/Freehand.app
 ```
 
-Or build it from source (Node 22.12 or later, and `freehand` from [Install](#install)):
+Build the native app from source (Rust 1.98.1 or later, the Tauri CLI 2.13, the platform prerequisites in
+[crates/freehand-desktop/README.md](crates/freehand-desktop/README.md), and `freehand` from [Install](#install)):
 
 ```bash
-git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/desktop
-npm install
-npm run app        # builds desktop/dist/mac-arm64/Freehand.app; `npm start` runs it without building
+cargo install tauri-cli --version 2.13.0
+git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/crates/freehand-desktop
+cargo run          # a development window; scripts/package.sh builds the installers
 ```
 
-Sign in from the app, or with `freehand login`. More in [desktop/README.md](desktop/README.md),
-[docs/web-ui.md](docs/web-ui.md) and [docs/workbench.md](docs/workbench.md).
+Sign in from the app, or with `freehand login`. More in
+[crates/freehand-desktop/README.md](crates/freehand-desktop/README.md), [docs/web-ui.md](docs/web-ui.md) and
+[docs/workbench.md](docs/workbench.md).
 
 ## The idea
 
@@ -184,7 +192,7 @@ run the benchmarks with Freehand.
 |---|---|
 | OpenAI (default) | `freehand login`, with a ChatGPT Plus or Pro plan, or `freehand login openai` with an API key |
 | Anthropic | `freehand login anthropic`, then `freehand --provider anthropic` |
-| GitHub Copilot (experimental) | [Install the optional SDK](docs/copilot.md), then `freehand login copilot` |
+| GitHub Copilot (experimental) | [Install the official Copilot runtime](docs/copilot.md), then `freehand login copilot` |
 | Any OpenAI-compatible Chat Completions API | `freehand --provider openai-chat --api-base <url> --api-key-env <VAR>` |
 | A gateway such as LiteLLM, for GPT, Claude and Gemini behind one key | [docs/gateway.md](docs/gateway.md) |
 
@@ -209,12 +217,15 @@ report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ```bash
 git clone https://github.com/microsoft/FreeHand.git && cd FreeHand
-uv sync --extra dev
-uv run pyflakes src tests
-uv run pytest -q
+cargo build --release --bin freehand
+cargo test
 ```
 
-The code layout and the rules for a change are in [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
+The Rust workspace is the product: `src/runtime`, `src/storage`, `src/tui` and `src/web` hold the agent loop,
+profile, terminal and browser interfaces; `crates/freehand-web` renders the WebAssembly page,
+`crates/freehand-desktop` builds the desktop shell, and `crates/freehand-harbor` builds the benchmark adapter.
+`tools/asset-generators` regenerates the bundled model and icon assets offline. The code layout and the rules for a
+change are in [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 
 <!-- agentopt-series:start -->
 ## 🧭 AgentOpt Series
