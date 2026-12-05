@@ -227,6 +227,9 @@ profile, terminal and browser interfaces; `crates/freehand-web` renders the WebA
 `tools/asset-generators` regenerates the bundled model and icon assets offline. The code layout and the rules for a
 change are in [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 
+See the [Python-to-Rust performance and memory comparison](docs/rust-migration-acceptance.md) and the
+[expanded live-model acceptance](docs/rust-migration-live-acceptance.md).
+
 <!-- agentopt-series:start -->
 ## 🧭 AgentOpt Series
 

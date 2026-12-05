@@ -216,5 +216,28 @@
       "model_catalog_count": 4,
       "model_catalog_rc": 0
     }
-  ]
+  ],
+  "expanded_live": {
+    "python_commit": "024c3fa41d5a5ea46b91c17c9b777a5a645e5fc0",
+    "rust_commit": "096927f6de697f5f0e622ad8d008871924bf4301",
+    "model": "DeepSeek V4.1 Flash A",
+    "paired_pass": {
+      "responses_https": ["exact Bash result file", "matching final reply"],
+      "chat_completions_nonstreaming": ["exact Bash result file", "matching final reply"],
+      "benchmark_runtime": ["exact result file", "matching reply", "journal", "usage"],
+      "context_compaction": ["completed summary event", "archive written", "identifier recalled"],
+      "chrome_attachment_and_suggestion": ["attachment delivered", "Tab restored suggestion as unsent draft"],
+      "chrome_queue_and_cancel": [
+        "queued draft taken back", "not sent", "tool completion marker absent at idle"
+      ],
+      "chrome_changes_undo": ["exact model-written file", "confirmation removed the file"],
+      "chrome_responses_with_steering_enabled": ["exact Bash result file", "matching final reply", "request trace"]
+    },
+    "desktop_turn": {
+      "python": "BLOCKED: composer not ready",
+      "rust": "PASS: exact file and saved assistant reply"
+    },
+    "websocket_upgrade": {"state": "BLOCKED", "http_status": 405},
+    "qwen_recheck": {"state": "FAIL", "python_http_status": 400, "rust_http_status": 504}
+  }
 }
