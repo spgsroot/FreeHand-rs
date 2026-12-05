@@ -1625,7 +1625,8 @@ fn disk_free(path: &Path) -> u64 {
     if result != 0 {
         return 0;
     }
-    u64::from(stat.f_bavail).saturating_mul(stat.f_frsize)
+    let bytes = u128::from(stat.f_bavail) * u128::from(stat.f_frsize);
+    u64::try_from(bytes).unwrap_or(u64::MAX)
 }
 
 fn folder_size(path: &Path) -> (u64, u64) {

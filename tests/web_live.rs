@@ -589,10 +589,7 @@ Accept: text/event-stream\r\nConnection: keep-alive\r\n",
         self.pending.extend_from_slice(&buf);
         self.chunk_left = 0;
         let mut crlf = [0_u8; 2];
-        if self.reader.read_exact(&mut crlf).is_err() {
-            return false;
-        }
-        true
+        self.reader.read_exact(&mut crlf).is_ok()
     }
 
     fn next(&mut self) -> Option<Sse> {
