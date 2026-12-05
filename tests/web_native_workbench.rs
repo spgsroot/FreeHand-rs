@@ -165,8 +165,11 @@ fn real_chrome_workbench_panels_use_rust_choices() {
         page.click("dialog[open] .choices button:first-child")
             .expect("trust");
     }
-    page.wait_for("Boolean(view.session)", WAIT)
-        .expect("the session");
+    page.wait_for(
+        "Boolean(view.session) && !view.state?.busy && document.querySelector('.say')?.textContent.includes('ok')",
+        TURN,
+    )
+    .expect("the fixture turn finished");
 
     // Files: sort/filter and the empty-text decision come from the Rust FilesPanel.
     page.eval("window.freehandWorkbench.open('files')")
@@ -232,7 +235,18 @@ document.querySelector('.wb-filter').dispatchEvent(new Event('input'))",
         "[...document.querySelectorAll('.git-files .wb-row')].some((row) =>          row.textContent.includes('gamma.txt') && row.querySelector('.git-st')?.textContent === 'A')",
         TURN,
     )
-    .expect("gamma.txt staged");
+    .unwrap_or_else(|error| {
+        let staged = Command::new("git")
+            .args(["diff", "--cached", "--name-status"])
+            .current_dir(&project)
+            .output()
+            .expect("inspect the fixture index");
+        let notice = page.eval("document.getElementById('toasts').textContent");
+        panic!(
+            "gamma.txt staged: {error}; index: {:?}; toast: {notice:?}",
+            String::from_utf8_lossy(&staged.stdout)
+        );
+    });
     // History is a Rust tab; a commit row opens its patch in the Rust detail area.
     page.click(".wb-tabs button:nth-child(2)")
         .expect("open history");
