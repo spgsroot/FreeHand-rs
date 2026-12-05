@@ -277,5 +277,24 @@
     "direct_responses_websocket": {"state": "BLOCKED", "http_status": 405},
     "anthropic_messages_probe": {"state": "BLOCKED", "http_status": 401, "catalog_models": 19,
                                  "claude_named_routes": 0}
+  },
+  "browser_mid_turn_steering": {
+    "python_commit": "024c3fa41d5a5ea46b91c17c9b777a5a645e5fc0",
+    "rust_commit": "b9cb16879041a7cbf6b0cc08b3788313ced83db6",
+    "model": "DeepSeek V4.1 Flash A",
+    "client_transport": "loopback WebSocket",
+    "gateway_transport": "HTTPS SSE; relay translated response.steer into a second live model request",
+    "direct_gateway_steering": "UNVERIFIED",
+    "python": {
+      "state": "PASS", "websocket_upgrades": 1, "steer_frames": 1, "completed_responses": 2,
+      "gateway_http_statuses": [200, 200], "http_fallbacks": 0, "steer_matches_active_response": true,
+      "visible_continuation": true, "steered_message_visible_once": true, "steer_hint_before_delivery": true
+    },
+    "rust": {
+      "state": "PASS", "websocket_upgrades": 1, "steer_frames": 1, "completed_responses": 2,
+      "gateway_http_statuses": [200, 200], "http_fallbacks": 0, "steer_matches_active_response": true,
+      "visible_continuation": true, "steered_message_visible_once": true, "steer_hint_before_delivery": false
+    },
+    "finding": "The Rust browser delivered the steer but did not show the Enter steers hint before delivery."
   }
 }
