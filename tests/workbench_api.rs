@@ -4,7 +4,7 @@
 use std::fs;
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpStream};
-use std::os::unix::fs::PermissionsExt;
+use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::thread::JoinHandle;
@@ -1038,6 +1038,7 @@ fn bare_remote() -> (tempfile::TempDir, PathBuf) {
     let remote = root.path().join("remote.git");
     fs::create_dir(&remote).unwrap();
     git(&remote, &["init", "--bare", "-q", "-b", "main"]);
+    git(&remote, &["config", "core.hooksPath", ".no-hooks"]);
     (root, remote)
 }
 
@@ -1233,21 +1234,44 @@ fn remote_git_actions_use_fixture_repositories() {
     );
 }
 
-static ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
-
-struct PathGuard(Option<std::ffi::OsString>);
-
-impl Drop for PathGuard {
-    fn drop(&mut self) {
-        match self.0.take() {
-            Some(path) => unsafe { std::env::set_var("PATH", path) },
-            None => unsafe { std::env::remove_var("PATH") },
-        }
-    }
-}
-
 #[test]
 fn create_pr_uses_the_compare_page_then_a_scripted_gh() {
+    // Run in a child so the fallback never sees a real gh and parallel tests keep their PATH.
+    let Some(bin) = std::env::var_os("FREEHAND_TEST_PR_BIN").map(PathBuf::from) else {
+        let bin = tempfile::tempdir().unwrap();
+        let git_path = std::env::split_paths(&std::env::var_os("PATH").expect("PATH"))
+            .map(|dir| dir.join("git"))
+            .find(|path| {
+                path.metadata()
+                    .is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+            })
+            .expect("git on PATH");
+        symlink(git_path.canonicalize().unwrap(), bin.path().join("git")).unwrap();
+        let git_exec_path = git(Path::new("."), &["--exec-path"]);
+        for name in ["git-receive-pack", "git-upload-pack"] {
+            symlink(
+                Path::new(git_exec_path.trim()).join(name),
+                bin.path().join(name),
+            )
+            .unwrap();
+        }
+        let output = Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "create_pr_uses_the_compare_page_then_a_scripted_gh",
+            ])
+            .env("PATH", bin.path())
+            .env("FREEHAND_TEST_PR_BIN", bin.path())
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "isolated PR test failed:\n{}\n{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        return;
+    };
     let served = Served::new();
     let (_remote_root, remote) = bare_remote();
     git(
@@ -1308,14 +1332,6 @@ fn create_pr_uses_the_compare_page_then_a_scripted_gh() {
         &["remote", "set-url", "--push", "origin", &file_url(&remote)],
     );
 
-    let _guard = ENV_LOCK
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
-    let old_path = std::env::var_os("PATH");
-    let _path = PathGuard(old_path);
-    // SAFETY: this test holds ENV_LOCK; the other tests here do not depend on `gh`.
-    unsafe { std::env::set_var("PATH", "/usr/bin:/bin") };
-
     let unconfirmed = served.post(
         "/api/workbench/git",
         &json!({"session": "s1", "action": "create-pr"}),
@@ -1349,9 +1365,8 @@ fn create_pr_uses_the_compare_page_then_a_scripted_gh() {
     );
     fs::write(served.repo.join("gh.txt"), "gh\n").unwrap();
 
-    let fake = tempfile::tempdir().unwrap();
-    let log = fake.path().join("gh.log");
-    let gh = fake.path().join("gh");
+    let log = bin.join("gh.log");
+    let gh = bin.join("gh");
     fs::write(
         &gh,
         format!(
@@ -1361,10 +1376,6 @@ fn create_pr_uses_the_compare_page_then_a_scripted_gh() {
     )
     .unwrap();
     fs::set_permissions(&gh, fs::Permissions::from_mode(0o755)).unwrap();
-    // SAFETY: ENV_LOCK is still held; the fake `gh` shadows the homebrew one for this test.
-    unsafe {
-        std::env::set_var("PATH", format!("{}:/usr/bin:/bin", fake.path().display()));
-    }
     let created = served.post(
         "/api/workbench/git",
         &json!({"session": "s1", "action": "create-pr", "confirm": true, "message": "gh work"}),
