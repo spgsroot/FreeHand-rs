@@ -6,11 +6,15 @@
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use freehand_desktop::recovery;
 use freehand_desktop::service::{self, Ping};
 use serde_json::json;
+
+// On Linux, a concurrent fork can inherit a script's writer and make the next exec fail with ETXTBSY.
+static EXECUTABLE_FIXTURES: Mutex<()> = Mutex::new(());
 
 fn shell_quote(path: &Path) -> String {
     format!("'{}'", path.to_string_lossy().replace('\'', "'\\''"))
@@ -36,6 +40,7 @@ fn fake_cli(state_dir: &Path) -> std::path::PathBuf {
 
 #[test]
 fn background_server_is_started_reused_replayed_into_and_stopped() {
+    let _fixture = EXECUTABLE_FIXTURES.lock().unwrap();
     let temp = tempfile::tempdir().unwrap();
     let state_dir = temp.path().join("fixture-state");
     let cwd = temp.path().join("project");
@@ -96,6 +101,7 @@ fn background_server_is_started_reused_replayed_into_and_stopped() {
 
 #[test]
 fn a_cli_that_prints_an_invalid_address_is_rejected() {
+    let _fixture = EXECUTABLE_FIXTURES.lock().unwrap();
     let temp = tempfile::tempdir().unwrap();
     let cli = temp.path().join("bad-freehand");
     fs::write(
