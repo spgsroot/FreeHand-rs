@@ -1640,7 +1640,14 @@ fn run_pty(
     if let Some(reply) = reply {
         wait_for("the reply", &screen, reply, 0, Duration::from_secs(30));
     }
-    wait_for("the prompt", &screen, "›", 0, Duration::from_secs(30));
+    // The positional user message also starts with ›, before the editor enters raw mode.
+    wait_for(
+        "the input prompt",
+        &screen,
+        "\x1b7",
+        0,
+        Duration::from_secs(30),
+    );
     if wait_title {
         let deadline = Instant::now() + Duration::from_secs(15);
         loop {
