@@ -1,0 +1,21 @@
+{
+  "name": "history",
+  "runs": [
+    {
+      "steps": ["first message", "\r", "\u0004"],
+      "events": [
+        {"event": "submit", "text": "first message"},
+        {"event": "exit"}
+      ],
+      "screen": ["first message"]
+    },
+    {
+      "steps": ["\u001b[A", "\r", "\u0004"],
+      "events": [
+        {"event": "submit", "text": "first message"},
+        {"event": "exit"}
+      ],
+      "screen": ["first message"]
+    }
+  ]
+}

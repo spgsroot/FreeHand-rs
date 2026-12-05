@@ -9,7 +9,9 @@ Freehand keeps everything under `~/.freehand/` (or `$FREEHAND_HOME`).
 | `AGENTS.md` | your own instructions, given to the model at the start of every session |
 | `skills/` | your skills (see [Skills](usage.md#skills)) |
 | `sessions/` | one directory per session |
+| `trace/` | one lossless model-call trace per session (`requests.jsonl`, `blobs.jsonl`) in the legacy digest format; see [Traces](usage.md#traces) |
 | `workspaces/` | persistent working directories for No project sessions; kept when conversations are deleted |
+| `workbench.sqlite3` | browser/desktop drafts, attachments and UI preferences (mode 0600) |
 | `models.json` | cached model list and context windows |
 | `history` | what you typed, for the up arrow |
 
@@ -90,9 +92,11 @@ Saved model overrides still take precedence and are not rewritten by a sync. Con
 cache and built-in-table precedence, with the bundled snapshot as an additional offline fallback. This does not
 enable context compaction; that remains a separate setting.
 
-The snapshot ships with the Python package and desktop app; builds and normal use do not download it. Maintainers
-can update it with `uv run python scripts/model-metadata.py`, or generate it offline with
-`uv run python scripts/model-metadata.py --source /path/to/api.json`. The same input produces the same file.
+The snapshot ships with the native CLI and desktop app; builds and normal use do not download it. Maintainers
+regenerate it offline from a downloaded catalog with
+`cargo run --release --manifest-path tools/asset-generators/Cargo.toml -- model-metadata --catalog /path/to/api.json`.
+The same input produces the same file, and an empty catalog leaves the snapshot unchanged; see
+[tools/asset-generators](../tools/asset-generators/README.md).
 Custom request headers, capability declarations, pricing editors and named parameter variants are not implemented.
 
 Connection changes affect **new conversations only**; an existing conversation retains its connection snapshot,
@@ -328,11 +332,41 @@ Freehand has no sandbox: commands run with your account's permissions. See the
 | Key | Values | Default | Meaning |
 |---|---|---|---|
 | `shell_environment_policy` | object | inherit all | subprocess env policy: `inherit` (`all`/`core`/`none`), `ignore_default_excludes` (`false` scrubs `*KEY*`/`*SECRET*`/`*TOKEN*`), `exclude`, `include_only`, `set` |
-| `hooks` | `{"<event>": [...]}` | none | user-only lifecycle hooks (`on_session_start`, `pre_bash`, `post_bash`, `post_turn`); non-zero `pre_bash` blocks the command |
+| `hooks` | `{"<event>": [...]}` | none | user-only lifecycle hooks (`on_session_start`, `pre_bash`, `post_bash`, `post_turn`) from this profile only; see [the hook contract](#hook-contract) |
 | `model_catalog_url` | URL or `null` | `https://models.dev/api.json` | catalog used by `freehand models --sync` for context windows and pricing; `null` disables sync |
 | `projects` | `{"<path>": "trusted" \| "untrusted"}` | none | your answers to "Do you trust the files in this folder?": whether its `AGENTS.md` and project skills are loaded |
 
 See [Trust and permissions](usage.md#trust-and-permissions).
+
+### Hook contract
+
+Hooks are read only from this profile's `config.json`; a repository cannot add one. Each entry is either a command
+string or an object with `command` and an optional `timeout_s`:
+
+```json
+{
+  "hooks": {
+    "on_session_start": ["~/.freehand/hooks/start.sh"],
+    "pre_bash": [{"command": "~/.freehand/hooks/policy.sh", "timeout_s": 10}],
+    "post_bash": ["~/.freehand/hooks/log.sh"],
+    "post_turn": ["~/.freehand/hooks/notify.sh"]
+  }
+}
+```
+
+A command runs through the shell from the session's working directory with one JSON object on stdin; every
+object also carries `event` with the event name:
+
+| Event | Payload fields | Behaviour |
+| --- | --- | --- |
+| `on_session_start` | `session`, `cwd` | observational |
+| `pre_bash` | `session`, `cwd`, `command` | the first non-zero exit blocks the command; its stderr (first 1000 characters, else stdout, else the status) becomes the refusal the model sees. A timeout or launch failure also blocks |
+| `post_bash` | `session`, `cwd`, `command`, `exit_code`, `duration_s` | observational |
+| `post_turn` | `session`, `cwd`, `status`, `elapsed_s` | observational |
+
+`timeout_s` defaults to 15 seconds and is clamped to 1–120. The hook runs with the same profile trust boundary as
+the rest of Freehand: only this file supplies hooks, and the command has your permissions. A repository's config and
+hooks are never loaded.
 
 ### Interface
 
@@ -351,8 +385,8 @@ See [Trust and permissions](usage.md#trust-and-permissions).
 ## A session's own `config.json`
 
 Each session directory has a `config.json` with the settings it runs with, copied from the above when it is
-created. Its keys, with one line each, are under `_doc` in `DEFAULT_CONFIG`
-([`runtime/agent.py`](../src/freehand/runtime/agent.py)): among them `max_turns`, `max_cost_usd`,
+created. Its keys, with one line each, are under `_doc` in the bundled defaults
+([`runtime/config/defaults.json`](../src/runtime/config/defaults.json)): among them `max_turns`, `max_cost_usd`,
 `pricing_per_token`, `context_window`, `tool_output_max_chars` and `writable_roots`. Edit it between runs to change
 one session only.
 
@@ -366,8 +400,12 @@ numbers and usage totals remain cumulative. `max_cost_usd` still limits the tota
 |---|---|
 | `FREEHAND_HOME` | where all of the above lives, instead of `~/.freehand` |
 | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` | API keys; any other name can be set with `api_key_env` |
+| `SSL_CERT_FILE` | extra PEM CA certificates for provider HTTP, model discovery and catalog sync |
 | `VISUAL`, `EDITOR` | the editor `/context` and Ctrl-G open |
-| `FREEHAND_INSTALL_SPEC` | for `install.sh`: what to install instead of the GitHub source, such as a local checkout |
+| `FREEHAND_VERSION`, `FREEHAND_TARGET`, `FREEHAND_BIN_DIR` | for `install.sh`: pin a release tag, override the target triple or the binary directory |
+| `FREEHAND_ARCHIVE`, `FREEHAND_CHECKSUMS`, `FREEHAND_BASE_URL` | for `install.sh`: install a local archive and checksum file, or fetch from another release mirror |
+| `FREEHAND_UPDATE_API` | for `freehand update`: the release-list URL of a mirror or local test server |
+| `COPILOT_CLI_PATH`, `FREEHAND_COPILOT_RUNTIME`, `COPILOT_CLI_EXTRACT_DIR` | where to find the official GitHub Copilot runtime; see [copilot.md](copilot.md) |
 
 An entry of `mcp_servers` is `{"command": "...", "args": [...], "env": {...}}` for a server started as a process,
 or `{"url": "...", "headers": {...}}` for one over HTTP. `${NAME}` in `env` and `headers` values is read from the

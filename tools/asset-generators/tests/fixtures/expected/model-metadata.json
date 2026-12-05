@@ -1,0 +1,161 @@
+{
+  "models": {
+    "anthropic/claude-opus-4.5": {
+      "context_window": 200000,
+      "input_modalities": [
+        "text"
+      ],
+      "max_output_tokens": 64000,
+      "reasoning": true
+    },
+    "claude-opus-4-5": {
+      "context_window": 200000,
+      "input_modalities": [
+        "image",
+        "text"
+      ],
+      "max_output_tokens": 64000,
+      "reasoning": true
+    },
+    "claude-opus-4.5": {
+      "context_window": 200000,
+      "input_modalities": [
+        "text"
+      ],
+      "max_output_tokens": 64000,
+      "reasoning": true
+    },
+    "claude-sonnet-4-5-20250929": {
+      "context_window": 200000,
+      "input_modalities": [
+        "image",
+        "text"
+      ],
+      "max_output_tokens": 64000,
+      "reasoning": true
+    },
+    "conflict": {
+      "context_window": 45000,
+      "input_modalities": [
+        "text"
+      ],
+      "max_output_tokens": 7000,
+      "reasoning": false
+    },
+    "gpt-5.2": {
+      "context_window": 400000,
+      "input_modalities": [
+        "image",
+        "text"
+      ],
+      "max_output_tokens": 128000,
+      "reasoning": true
+    },
+    "grok-4": {
+      "context_window": 256000,
+      "input_modalities": [
+        "text"
+      ],
+      "max_output_tokens": 64000,
+      "reasoning": true
+    },
+    "llama-3.3-70b-versatile": {
+      "context_window": 131072,
+      "input_modalities": [
+        "text"
+      ],
+      "max_output_tokens": 32768,
+      "reasoning": false
+    },
+    "llama-4-maverick": {
+      "context_window": 128000,
+      "input_modalities": [
+        "text"
+      ],
+      "max_output_tokens": 8192,
+      "reasoning": false
+    },
+    "maker/other": {
+      "context_window": 72000,
+      "input_modalities": [
+        "image",
+        "text"
+      ],
+      "max_output_tokens": 9000,
+      "reasoning": true
+    },
+    "maker/same": {
+      "context_window": 64000,
+      "input_modalities": [
+        "text"
+      ],
+      "max_output_tokens": 8000,
+      "reasoning": false
+    },
+    "meta-llama/llama-4-maverick": {
+      "context_window": 128000,
+      "input_modalities": [
+        "text"
+      ],
+      "max_output_tokens": 8192,
+      "reasoning": false
+    },
+    "no-limits": {
+      "input_modalities": [
+        "text"
+      ]
+    },
+    "o3-mini": {
+      "context_window": 200000,
+      "input_modalities": [
+        "text"
+      ],
+      "max_output_tokens": 100000,
+      "reasoning": true
+    },
+    "other": {
+      "context_window": 72000,
+      "input_modalities": [
+        "image",
+        "text"
+      ],
+      "max_output_tokens": 9000,
+      "reasoning": true
+    },
+    "qwen/qwen3-coder": {
+      "context_window": 262144,
+      "input_modalities": [
+        "text"
+      ],
+      "max_output_tokens": 32768,
+      "reasoning": false
+    },
+    "qwen3-coder": {
+      "context_window": 262144,
+      "input_modalities": [
+        "text"
+      ],
+      "max_output_tokens": 32768,
+      "reasoning": false
+    },
+    "same": {
+      "context_window": 96000,
+      "input_modalities": [
+        "image",
+        "text"
+      ],
+      "max_output_tokens": 12000,
+      "reasoning": true
+    },
+    "x-ai/grok-4": {
+      "context_window": 256000,
+      "input_modalities": [
+        "text"
+      ],
+      "max_output_tokens": 64000,
+      "reasoning": true
+    }
+  },
+  "sha256": "8bf0f099a84c20d717c657051cbf73c4ee7b3b18541310db70e8217224f9473d",
+  "source": "https://models.dev/api.json"
+}

@@ -1,0 +1,15 @@
+{
+  "name": "busy-interrupt",
+  "busy": true,
+  "runs": [
+    {
+      "steps": ["work", "\u0003", "\r", "\u0004\u0004"],
+      "events": [
+        {"event": "interrupt"},
+        {"event": "submit", "text": "work"},
+        {"event": "exit"}
+      ],
+      "screen": ["work", "The model is working"]
+    }
+  ]
+}

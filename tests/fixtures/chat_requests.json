@@ -1,0 +1,2811 @@
+{
+ "scenarios": [
+  {
+   "name": "deepseek_v4_pro_medium",
+   "config": {
+    "api_base": "https://api.deepseek.com/v1",
+    "model": "deepseek-v4-pro",
+    "reasoning_effort": "medium",
+    "stream": true,
+    "send_reasoning": "auto"
+   },
+   "model": "deepseek-v4-pro",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "step 1",
+     "tool_calls": [
+      {
+       "id": "call_1",
+       "type": "function",
+       "function": {
+        "name": "bash",
+        "arguments": "{\"command\":\"ls\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_1",
+     "content": "ok"
+    }
+   ],
+   "tools": [],
+   "no_stream_options": false,
+   "expected": {
+    "model": "deepseek-v4-pro",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "reasoning_content": "step 1",
+      "tool_calls": [
+       {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+         "name": "bash",
+         "arguments": "{\"command\":\"ls\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "ok"
+     }
+    ],
+    "tools": [],
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "thinking": {
+     "type": "enabled"
+    },
+    "reasoning_effort": "medium"
+   }
+  },
+  {
+   "name": "deepseek_reasoner_off",
+   "config": {
+    "api_base": "https://api.deepseek.com/v1",
+    "model": "deepseek-reasoner",
+    "reasoning_effort": "none",
+    "stream": true,
+    "send_reasoning": "auto"
+   },
+   "model": "deepseek-reasoner",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "step 1",
+     "tool_calls": [
+      {
+       "id": "call_1",
+       "type": "function",
+       "function": {
+        "name": "bash",
+        "arguments": "{\"command\":\"ls\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_1",
+     "content": "ok"
+    }
+   ],
+   "tools": [],
+   "no_stream_options": false,
+   "expected": {
+    "model": "deepseek-reasoner",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "reasoning_content": "step 1",
+      "tool_calls": [
+       {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+         "name": "bash",
+         "arguments": "{\"command\":\"ls\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "ok"
+     }
+    ],
+    "tools": [],
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "thinking": {
+     "type": "disabled"
+    }
+   }
+  },
+  {
+   "name": "kimi_k31_max",
+   "config": {
+    "api_base": "https://api.moonshot.cn/v1",
+    "model": "kimi-k3.1-pro",
+    "reasoning_effort": "max",
+    "stream": true,
+    "send_reasoning": "auto"
+   },
+   "model": "kimi-k3.1-pro",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "step 1",
+     "tool_calls": [
+      {
+       "id": "call_1",
+       "type": "function",
+       "function": {
+        "name": "bash",
+        "arguments": "{\"command\":\"ls\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_1",
+     "content": "ok"
+    }
+   ],
+   "tools": [],
+   "no_stream_options": false,
+   "expected": {
+    "model": "kimi-k3.1-pro",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "reasoning_content": "step 1",
+      "tool_calls": [
+       {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+         "name": "bash",
+         "arguments": "{\"command\":\"ls\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "ok"
+     }
+    ],
+    "tools": [],
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "reasoning_effort": "max"
+   }
+  },
+  {
+   "name": "kimi_k27_none",
+   "config": {
+    "api_base": "https://api.moonshot.ai/v1",
+    "model": "kimi-k2.7-code",
+    "reasoning_effort": "none",
+    "stream": true,
+    "send_reasoning": "auto"
+   },
+   "model": "kimi-k2.7-code",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "step 1",
+     "tool_calls": [
+      {
+       "id": "call_1",
+       "type": "function",
+       "function": {
+        "name": "bash",
+        "arguments": "{\"command\":\"ls\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_1",
+     "content": "ok"
+    }
+   ],
+   "tools": [],
+   "no_stream_options": false,
+   "expected": {
+    "model": "kimi-k2.7-code",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "reasoning_content": "step 1",
+      "tool_calls": [
+       {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+         "name": "bash",
+         "arguments": "{\"command\":\"ls\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "ok"
+     }
+    ],
+    "tools": [],
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "thinking": {
+     "type": "enabled"
+    }
+   }
+  },
+  {
+   "name": "kimi_k26_none",
+   "config": {
+    "api_base": "https://api.moonshot.ai/v1",
+    "model": "kimi-k2.6",
+    "reasoning_effort": "none",
+    "stream": true,
+    "send_reasoning": "auto"
+   },
+   "model": "kimi-k2.6",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "step 1",
+     "tool_calls": [
+      {
+       "id": "call_1",
+       "type": "function",
+       "function": {
+        "name": "bash",
+        "arguments": "{\"command\":\"ls\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_1",
+     "content": "ok"
+    }
+   ],
+   "tools": [],
+   "no_stream_options": false,
+   "expected": {
+    "model": "kimi-k2.6",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "reasoning_content": "step 1",
+      "tool_calls": [
+       {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+         "name": "bash",
+         "arguments": "{\"command\":\"ls\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "ok"
+     }
+    ],
+    "tools": [],
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "thinking": {
+     "type": "disabled"
+    }
+   }
+  },
+  {
+   "name": "minimax_m3_high",
+   "config": {
+    "api_base": "https://api.minimax.cn/v1",
+    "model": "MiniMax-M3",
+    "reasoning_effort": "high",
+    "stream": true,
+    "send_reasoning": "auto"
+   },
+   "model": "MiniMax-M3",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "step 1",
+     "tool_calls": [
+      {
+       "id": "call_1",
+       "type": "function",
+       "function": {
+        "name": "bash",
+        "arguments": "{\"command\":\"ls\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_1",
+     "content": "ok"
+    }
+   ],
+   "tools": [],
+   "no_stream_options": false,
+   "expected": {
+    "model": "MiniMax-M3",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "reasoning_content": "step 1",
+      "tool_calls": [
+       {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+         "name": "bash",
+         "arguments": "{\"command\":\"ls\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "ok"
+     }
+    ],
+    "tools": [],
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "thinking": {
+     "type": "adaptive"
+    }
+   }
+  },
+  {
+   "name": "minimax_m3_off",
+   "config": {
+    "api_base": "https://api.minimax.io/v1",
+    "model": "MiniMax-M3",
+    "reasoning_effort": "none",
+    "stream": true,
+    "send_reasoning": "auto"
+   },
+   "model": "MiniMax-M3",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "step 1",
+     "tool_calls": [
+      {
+       "id": "call_1",
+       "type": "function",
+       "function": {
+        "name": "bash",
+        "arguments": "{\"command\":\"ls\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_1",
+     "content": "ok"
+    }
+   ],
+   "tools": [],
+   "no_stream_options": false,
+   "expected": {
+    "model": "MiniMax-M3",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "reasoning_content": "step 1",
+      "tool_calls": [
+       {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+         "name": "bash",
+         "arguments": "{\"command\":\"ls\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "ok"
+     }
+    ],
+    "tools": [],
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "thinking": {
+     "type": "disabled"
+    }
+   }
+  },
+  {
+   "name": "minimax_m31_flash_off",
+   "config": {
+    "api_base": "https://api.minimax.io/v1",
+    "model": "MiniMax-M3.1-Flash",
+    "reasoning_effort": "none",
+    "stream": true,
+    "send_reasoning": "auto"
+   },
+   "model": "MiniMax-M3.1-Flash",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "step 1",
+     "tool_calls": [
+      {
+       "id": "call_1",
+       "type": "function",
+       "function": {
+        "name": "bash",
+        "arguments": "{\"command\":\"ls\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_1",
+     "content": "ok"
+    }
+   ],
+   "tools": [],
+   "no_stream_options": false,
+   "expected": {
+    "model": "MiniMax-M3.1-Flash",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "reasoning_content": "step 1",
+      "tool_calls": [
+       {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+         "name": "bash",
+         "arguments": "{\"command\":\"ls\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "ok"
+     }
+    ],
+    "tools": [],
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    }
+   }
+  },
+  {
+   "name": "qwen38_high",
+   "config": {
+    "api_base": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    "model": "qwen3.8-max",
+    "reasoning_effort": "high",
+    "stream": true,
+    "send_reasoning": "auto"
+   },
+   "model": "qwen3.8-max",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "step 1",
+     "tool_calls": [
+      {
+       "id": "call_1",
+       "type": "function",
+       "function": {
+        "name": "bash",
+        "arguments": "{\"command\":\"ls\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_1",
+     "content": "ok"
+    }
+   ],
+   "tools": [],
+   "no_stream_options": false,
+   "expected": {
+    "model": "qwen3.8-max",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "reasoning_content": "step 1",
+      "tool_calls": [
+       {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+         "name": "bash",
+         "arguments": "{\"command\":\"ls\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "ok"
+     }
+    ],
+    "tools": [],
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "enable_thinking": true,
+    "reasoning_effort": "high"
+   }
+  },
+  {
+   "name": "qwen38_off",
+   "config": {
+    "api_base": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+    "model": "qwen3.8-max",
+    "reasoning_effort": "none",
+    "stream": true,
+    "send_reasoning": "auto"
+   },
+   "model": "qwen3.8-max",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "step 1",
+     "tool_calls": [
+      {
+       "id": "call_1",
+       "type": "function",
+       "function": {
+        "name": "bash",
+        "arguments": "{\"command\":\"ls\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_1",
+     "content": "ok"
+    }
+   ],
+   "tools": [],
+   "no_stream_options": false,
+   "expected": {
+    "model": "qwen3.8-max",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "reasoning_content": "step 1",
+      "tool_calls": [
+       {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+         "name": "bash",
+         "arguments": "{\"command\":\"ls\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "ok"
+     }
+    ],
+    "tools": [],
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "enable_thinking": false
+   }
+  },
+  {
+   "name": "glm53_low",
+   "config": {
+    "api_base": "https://open.bigmodel.cn/api/paas/v4",
+    "model": "glm-5.3",
+    "reasoning_effort": "low",
+    "stream": true,
+    "send_reasoning": "auto"
+   },
+   "model": "glm-5.3",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "step 1",
+     "tool_calls": [
+      {
+       "id": "call_1",
+       "type": "function",
+       "function": {
+        "name": "bash",
+        "arguments": "{\"command\":\"ls\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_1",
+     "content": "ok"
+    }
+   ],
+   "tools": [],
+   "no_stream_options": false,
+   "expected": {
+    "model": "glm-5.3",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "reasoning_content": "step 1",
+      "tool_calls": [
+       {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+         "name": "bash",
+         "arguments": "{\"command\":\"ls\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "ok"
+     }
+    ],
+    "tools": [],
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "thinking": {
+     "type": "enabled"
+    },
+    "reasoning_effort": "low"
+   }
+  },
+  {
+   "name": "glm5_off",
+   "config": {
+    "api_base": "https://api.z.ai/api/paas/v4",
+    "model": "glm-5",
+    "reasoning_effort": "none",
+    "stream": true,
+    "send_reasoning": "auto"
+   },
+   "model": "glm-5",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "step 1",
+     "tool_calls": [
+      {
+       "id": "call_1",
+       "type": "function",
+       "function": {
+        "name": "bash",
+        "arguments": "{\"command\":\"ls\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_1",
+     "content": "ok"
+    }
+   ],
+   "tools": [],
+   "no_stream_options": false,
+   "expected": {
+    "model": "glm-5",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "reasoning_content": "step 1",
+      "tool_calls": [
+       {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+         "name": "bash",
+         "arguments": "{\"command\":\"ls\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "ok"
+     }
+    ],
+    "tools": [],
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "thinking": {
+     "type": "disabled"
+    }
+   }
+  },
+  {
+   "name": "gemini4_neon_xhigh",
+   "config": {
+    "api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+    "model": "gemini-4-neon",
+    "reasoning_effort": "xhigh",
+    "stream": true,
+    "send_reasoning": "auto"
+   },
+   "model": "gemini-4-neon",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "step 1",
+     "tool_calls": [
+      {
+       "id": "call_1",
+       "type": "function",
+       "function": {
+        "name": "bash",
+        "arguments": "{\"command\":\"ls\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_1",
+     "content": "ok"
+    }
+   ],
+   "tools": [],
+   "no_stream_options": false,
+   "expected": {
+    "model": "gemini-4-neon",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+         "name": "bash",
+         "arguments": "{\"command\":\"ls\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "ok"
+     }
+    ],
+    "tools": [],
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "reasoning_effort": "xhigh"
+   }
+  },
+  {
+   "name": "gemini4_off",
+   "config": {
+    "api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+    "model": "gemini-4-carbon",
+    "reasoning_effort": "none",
+    "stream": true,
+    "send_reasoning": "auto"
+   },
+   "model": "gemini-4-carbon",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "step 1",
+     "tool_calls": [
+      {
+       "id": "call_1",
+       "type": "function",
+       "function": {
+        "name": "bash",
+        "arguments": "{\"command\":\"ls\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_1",
+     "content": "ok"
+    }
+   ],
+   "tools": [],
+   "no_stream_options": false,
+   "expected": {
+    "model": "gemini-4-carbon",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+         "name": "bash",
+         "arguments": "{\"command\":\"ls\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "ok"
+     }
+    ],
+    "tools": [],
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    }
+   }
+  },
+  {
+   "name": "mistral_large_4_image",
+   "config": {
+    "api_base": "https://api.mistral.ai/v1",
+    "model": "mistral-large-4",
+    "reasoning_effort": "medium",
+    "stream": true,
+    "send_reasoning": "auto"
+   },
+   "model": "mistral-large-4",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "see"
+      },
+      {
+       "type": "image_url",
+       "image_url": {
+        "url": "data:image/png;base64,QQ=="
+       }
+      },
+      {
+       "type": "image_url",
+       "image_url": {
+        "image_url": {
+         "url": "https://example.test/a.png",
+         "detail": "high"
+        }
+       },
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      },
+      {
+       "type": "image",
+       "source": {
+        "type": "base64",
+        "media_type": "image/jpeg",
+        "data": "QUJD"
+       }
+      },
+      {
+       "type": "input_image",
+       "image_url": "not-a-url-object",
+       "detail": "low"
+      },
+      {
+       "type": "input_image",
+       "image_url": {
+        "url": ""
+       },
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "reasoning_content": "looked"
+    }
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "name": "bash",
+     "description": "run",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "command": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "command"
+      ]
+     }
+    }
+   ],
+   "no_stream_options": false,
+   "expected": {
+    "model": "mistral-large-4",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "see"
+       },
+       {
+        "type": "image_url",
+        "image_url": {
+         "url": "data:image/png;base64,QQ=="
+        }
+       },
+       {
+        "type": "image_url",
+        "image_url": {
+         "url": "https://example.test/a.png",
+         "detail": "high"
+        },
+        "cache_control": {
+         "type": "ephemeral"
+        }
+       },
+       {
+        "type": "image_url",
+        "image_url": {
+         "url": "data:image/jpeg;base64,QUJD"
+        }
+       },
+       {
+        "type": "image_url",
+        "image_url": {
+         "url": "not-a-url-object",
+         "detail": "low"
+        }
+       },
+       {
+        "type": "text",
+        "text": "[harness] image not sent: missing or invalid image URL or source.",
+        "cache_control": {
+         "type": "ephemeral"
+        }
+       }
+      ]
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "function": {
+       "name": "bash",
+       "description": "run",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "command": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "command"
+        ]
+       }
+      }
+     }
+    ],
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "reasoning_effort": "medium"
+   }
+  },
+  {
+   "name": "mistral_devstral_local",
+   "config": {
+    "api_base": "http://127.0.0.1:9999/v1",
+    "model": "mistralai/devstral-2512",
+    "reasoning_effort": "high",
+    "stream": true,
+    "send_reasoning": "auto"
+   },
+   "model": "mistralai/devstral-2512",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "reasoning_details": [
+      {
+       "type": "reasoning.encrypted",
+       "data": "enc-xyz",
+       "index": 0
+      }
+     ],
+     "tool_calls": [
+      {
+       "id": "call_very_long_responses_id|with|pipes_123456",
+       "type": "function",
+       "function": {
+        "name": "bash",
+        "arguments": "{\"command\":\"ls\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_very_long_responses_id|with|pipes_123456",
+     "content": "ok"
+    },
+    {
+     "role": "user",
+     "content": "[harness] turn 1"
+    }
+   ],
+   "tools": [],
+   "no_stream_options": true,
+   "expected": {
+    "model": "mistralai/devstral-2512",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "reasoning_details": [
+       {
+        "type": "reasoning.encrypted",
+        "data": "enc-xyz",
+        "index": 0
+       }
+      ],
+      "tool_calls": [
+       {
+        "id": "callveryl",
+        "type": "function",
+        "function": {
+         "name": "bash",
+         "arguments": "{\"command\":\"ls\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "callveryl",
+      "content": "ok"
+     },
+     {
+      "role": "assistant",
+      "content": "Done."
+     },
+     {
+      "role": "user",
+      "content": "[harness] turn 1"
+     }
+    ],
+    "tools": [],
+    "stream": true
+   }
+  },
+  {
+   "name": "groq_gpt_oss_low",
+   "config": {
+    "api_base": "https://api.groq.com/openai/v1",
+    "model": "openai/gpt-oss-120b",
+    "reasoning_effort": "low",
+    "stream": true,
+    "send_reasoning": "auto"
+   },
+   "model": "openai/gpt-oss-120b",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "step 1",
+     "tool_calls": [
+      {
+       "id": "call_1",
+       "type": "function",
+       "function": {
+        "name": "bash",
+        "arguments": "{\"command\":\"ls\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_1",
+     "content": "ok"
+    }
+   ],
+   "tools": [],
+   "no_stream_options": false,
+   "expected": {
+    "model": "openai/gpt-oss-120b",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+         "name": "bash",
+         "arguments": "{\"command\":\"ls\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "ok"
+     }
+    ],
+    "tools": [],
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "reasoning_effort": "low"
+   }
+  },
+  {
+   "name": "generic_gateway_drops_reasoning",
+   "config": {
+    "api_base": "https://gateway.invalid/v1",
+    "model": "gpt-6-astra",
+    "reasoning_effort": "high",
+    "stream": true,
+    "send_reasoning": "auto"
+   },
+   "model": "gpt-6-astra",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "step 1",
+     "tool_calls": [
+      {
+       "id": "call_1",
+       "type": "function",
+       "function": {
+        "name": "bash",
+        "arguments": "{\"command\":\"ls\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_1",
+     "content": "ok"
+    }
+   ],
+   "tools": [],
+   "no_stream_options": false,
+   "expected": {
+    "model": "gpt-6-astra",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+         "name": "bash",
+         "arguments": "{\"command\":\"ls\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "ok"
+     }
+    ],
+    "tools": [],
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "reasoning_effort": "high"
+   }
+  },
+  {
+   "name": "openrouter_anthropic_cache",
+   "config": {
+    "api_base": "https://openrouter.ai/api/v1",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": "low",
+    "stream": true,
+    "send_reasoning": "auto"
+   },
+   "model": "anthropic/claude-opus-5-5",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "yo"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "next"
+      }
+     ]
+    }
+   ],
+   "tools": [],
+   "no_stream_options": false,
+   "expected": {
+    "model": "anthropic/claude-opus-5-5",
+    "messages": [
+     {
+      "role": "system",
+      "content": [
+       {
+        "type": "text",
+        "text": "You are a test agent.",
+        "cache_control": {
+         "type": "ephemeral"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     },
+     {
+      "role": "assistant",
+      "content": "yo"
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "next",
+        "cache_control": {
+         "type": "ephemeral"
+        }
+       }
+      ]
+     }
+    ],
+    "tools": [],
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "reasoning": {
+     "effort": "low"
+    }
+   }
+  },
+  {
+   "name": "request_extra_wins",
+   "config": {
+    "api_base": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    "model": "qwen3.8-max",
+    "reasoning_effort": "high",
+    "stream": true,
+    "send_reasoning": "auto",
+    "request_extra": {
+     "reasoning_effort": "low",
+     "temperature": 0.2
+    }
+   },
+   "model": "qwen3.8-max",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "step 1",
+     "tool_calls": [
+      {
+       "id": "call_1",
+       "type": "function",
+       "function": {
+        "name": "bash",
+        "arguments": "{\"command\":\"ls\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_1",
+     "content": "ok"
+    }
+   ],
+   "tools": [],
+   "no_stream_options": false,
+   "expected": {
+    "model": "qwen3.8-max",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "reasoning_content": "step 1",
+      "tool_calls": [
+       {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+         "name": "bash",
+         "arguments": "{\"command\":\"ls\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "ok"
+     }
+    ],
+    "tools": [],
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "enable_thinking": true,
+    "reasoning_effort": "low",
+    "temperature": 0.2
+   }
+  },
+  {
+   "name": "gateway_account_order",
+   "config": {
+    "api_base": "https://gateway.invalid/v1",
+    "model": "gw-pro-model",
+    "reasoning_effort": "high",
+    "stream": true,
+    "send_reasoning": "auto",
+    "accounts": {
+     "gw-pro-": "preferred",
+     "gw-": "fallback"
+    }
+   },
+   "model": "gw-pro-model",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "step 1",
+     "tool_calls": [
+      {
+       "id": "call_1",
+       "type": "function",
+       "function": {
+        "name": "bash",
+        "arguments": "{\"command\":\"ls\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_1",
+     "content": "ok"
+    }
+   ],
+   "tools": [],
+   "no_stream_options": false,
+   "expected": {
+    "model": "gw-pro/model@preferred",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+         "name": "bash",
+         "arguments": "{\"command\":\"ls\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "ok"
+     }
+    ],
+    "tools": [],
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    }
+   }
+  },
+  {
+   "name": "stream_false_max_tokens",
+   "config": {
+    "api_base": "https://api.openai.com/v1",
+    "model": "gpt-5.6-sol",
+    "reasoning_effort": "medium",
+    "stream": false,
+    "send_reasoning": "auto",
+    "max_output_tokens": "40"
+   },
+   "model": "gpt-5.6-sol",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    }
+   ],
+   "tools": [],
+   "no_stream_options": false,
+   "expected": {
+    "model": "gpt-5.6-sol",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ],
+    "tools": [],
+    "stream": false,
+    "max_completion_tokens": 40,
+    "reasoning_effort": "medium"
+   }
+  },
+  {
+   "name": "max_completion_tokens",
+   "config": {
+    "api_base": "https://api.openai.com/v1",
+    "model": "o3-pro",
+    "reasoning_effort": "high",
+    "stream": true,
+    "send_reasoning": "auto",
+    "max_output_tokens": 3200
+   },
+   "model": "o3-pro",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    }
+   ],
+   "tools": [],
+   "no_stream_options": false,
+   "expected": {
+    "model": "o3-pro",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     }
+    ],
+    "tools": [],
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "max_completion_tokens": 3200,
+    "reasoning_effort": "high"
+   }
+  },
+  {
+   "name": "send_reasoning_always_generic",
+   "config": {
+    "api_base": "https://gateway.invalid/v1",
+    "model": "some-model",
+    "reasoning_effort": "high",
+    "stream": true,
+    "send_reasoning": "always"
+   },
+   "model": "some-model",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "step 1",
+     "tool_calls": [
+      {
+       "id": "call_1",
+       "type": "function",
+       "function": {
+        "name": "bash",
+        "arguments": "{\"command\":\"ls\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_1",
+     "content": "ok"
+    }
+   ],
+   "tools": [],
+   "no_stream_options": false,
+   "expected": {
+    "model": "some-model",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "reasoning_content": "step 1",
+      "tool_calls": [
+       {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+         "name": "bash",
+         "arguments": "{\"command\":\"ls\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "ok"
+     }
+    ],
+    "tools": [],
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    }
+   }
+  },
+  {
+   "name": "send_reasoning_never_deepseek",
+   "config": {
+    "api_base": "https://api.deepseek.com/v1",
+    "model": "deepseek-v4-pro",
+    "reasoning_effort": "high",
+    "stream": true,
+    "send_reasoning": "never"
+   },
+   "model": "deepseek-v4-pro",
+   "instructions": "You are a test agent.",
+   "items": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "step 1",
+     "tool_calls": [
+      {
+       "id": "call_1",
+       "type": "function",
+       "function": {
+        "name": "bash",
+        "arguments": "{\"command\":\"ls\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_1",
+     "content": "ok"
+    }
+   ],
+   "tools": [],
+   "no_stream_options": false,
+   "expected": {
+    "model": "deepseek-v4-pro",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a test agent."
+     },
+     {
+      "role": "user",
+      "content": "hi"
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+         "name": "bash",
+         "arguments": "{\"command\":\"ls\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "ok"
+     }
+    ],
+    "tools": [],
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "thinking": {
+     "type": "enabled"
+    },
+    "reasoning_effort": "high"
+   }
+  }
+ ],
+ "replies": [
+  {
+   "name": "plain",
+   "data": {
+    "model": "m",
+    "choices": [
+     {
+      "message": {
+       "content": "hello"
+      },
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 12,
+     "completion_tokens": 3,
+     "prompt_tokens_details": {
+      "cached_tokens": 4,
+      "cache_write_tokens": 1
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 2
+     },
+     "cost": 0.001
+    }
+   },
+   "expected": {
+    "output": {
+     "role": "assistant",
+     "content": "hello"
+    },
+    "usage": {
+     "input_tokens": 12,
+     "input_tokens_details": {
+      "cached_tokens": 4,
+      "cache_write_tokens": 1
+     },
+     "output_tokens": 3,
+     "output_tokens_details": {
+      "reasoning_tokens": 2
+     },
+     "cost_usd": 0.001
+    },
+    "model": "m",
+    "status": "completed",
+    "refusal": null,
+    "incomplete_details": null
+   }
+  },
+  {
+   "name": "tool_calls_and_reasoning",
+   "data": {
+    "model": "m",
+    "choices": [
+     {
+      "message": {
+       "content": null,
+       "reasoning_content": "r",
+       "reasoning_details": [
+        {
+         "type": "reasoning.encrypted",
+         "data": "x"
+        }
+       ],
+       "tool_calls": [
+        {
+         "id": "c1",
+         "type": "function",
+         "function": {
+          "name": "bash",
+          "arguments": "{}"
+         }
+        }
+       ]
+      },
+      "finish_reason": "tool_calls"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 1,
+     "prompt_cache_hit_tokens": 7
+    }
+   },
+   "expected": {
+    "output": {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "id": "c1",
+       "type": "function",
+       "function": {
+        "name": "bash",
+        "arguments": "{}"
+       }
+      }
+     ],
+     "reasoning_content": "r",
+     "reasoning_details": [
+      {
+       "type": "reasoning.encrypted",
+       "data": "x"
+      }
+     ]
+    },
+    "usage": {
+     "input_tokens": 1,
+     "input_tokens_details": {
+      "cached_tokens": 7,
+      "cache_write_tokens": 0
+     },
+     "output_tokens": 0,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     }
+    },
+    "model": "m",
+    "status": "completed",
+    "refusal": null,
+    "incomplete_details": null
+   }
+  },
+  {
+   "name": "reasoning_fallback",
+   "data": {
+    "choices": [
+     {
+      "message": {
+       "content": "x",
+       "reasoning": "only generic"
+      },
+      "finish_reason": "stop"
+     }
+    ]
+   },
+   "expected": {
+    "output": {
+     "role": "assistant",
+     "content": "x",
+     "reasoning_content": "only generic"
+    },
+    "usage": {
+     "input_tokens": 0,
+     "input_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0
+     },
+     "output_tokens": 0,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     }
+    },
+    "model": null,
+    "status": "completed",
+    "refusal": null,
+    "incomplete_details": null
+   }
+  },
+  {
+   "name": "length",
+   "data": {
+    "model": "m",
+    "choices": [
+     {
+      "message": {
+       "content": "cut"
+      },
+      "finish_reason": "length"
+     }
+    ]
+   },
+   "expected": {
+    "output": {
+     "role": "assistant",
+     "content": "cut"
+    },
+    "usage": {
+     "input_tokens": 0,
+     "input_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0
+     },
+     "output_tokens": 0,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     }
+    },
+    "model": "m",
+    "status": "incomplete",
+    "refusal": null,
+    "incomplete_details": {
+     "reason": "length"
+    }
+   }
+  },
+  {
+   "name": "content_filter",
+   "data": {
+    "choices": [
+     {
+      "message": {
+       "content": ""
+      },
+      "finish_reason": "content_filter"
+     }
+    ]
+   },
+   "expected": {
+    "output": {
+     "role": "assistant",
+     "content": ""
+    },
+    "usage": {
+     "input_tokens": 0,
+     "input_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0
+     },
+     "output_tokens": 0,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     }
+    },
+    "model": null,
+    "status": "completed",
+    "refusal": {
+     "type": "refusal"
+    },
+    "incomplete_details": null
+   }
+  },
+  {
+   "name": "refusal",
+   "data": {
+    "choices": [
+     {
+      "message": {
+       "content": "",
+       "refusal": "no"
+      },
+      "finish_reason": "stop"
+     }
+    ]
+   },
+   "expected": {
+    "output": {
+     "role": "assistant",
+     "content": ""
+    },
+    "usage": {
+     "input_tokens": 0,
+     "input_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0
+     },
+     "output_tokens": 0,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     }
+    },
+    "model": null,
+    "status": "completed",
+    "refusal": {
+     "type": "refusal"
+    },
+    "incomplete_details": null
+   }
+  },
+  {
+   "name": "no_choices",
+   "data": {},
+   "expected": {
+    "output": {
+     "role": "assistant",
+     "content": ""
+    },
+    "usage": {
+     "input_tokens": 0,
+     "input_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0
+     },
+     "output_tokens": 0,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     }
+    },
+    "model": null,
+    "status": "completed",
+    "refusal": null,
+    "incomplete_details": null
+   }
+  }
+ ],
+ "digests": [
+  {
+   "name": "text_and_call",
+   "response": {
+    "output": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "Checking."
+      },
+      {
+       "type": "output_text",
+       "text": " Done."
+      }
+     ],
+     "reasoning_content": "r",
+     "tool_calls": [
+      {
+       "id": "c1",
+       "type": "function",
+       "function": {
+        "name": "bash",
+        "arguments": "{\"command\":\"ls\"}"
+       }
+      },
+      {
+       "id": "c2",
+       "type": "function",
+       "function": {
+        "name": "bash"
+       }
+      }
+     ]
+    }
+   },
+   "keep_reasoning": true,
+   "expected": {
+    "items": [
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "text",
+        "text": "Checking."
+       },
+       {
+        "type": "output_text",
+        "text": " Done."
+       }
+      ],
+      "reasoning_content": "r",
+      "tool_calls": [
+       {
+        "id": "c1",
+        "type": "function",
+        "function": {
+         "name": "bash",
+         "arguments": "{\"command\":\"ls\"}"
+        }
+       },
+       {
+        "id": "c2",
+        "type": "function",
+        "function": {
+         "name": "bash"
+        }
+       }
+      ]
+     }
+    ],
+    "calls": [
+     {
+      "call_id": "c1",
+      "name": "bash",
+      "arguments": "{\"command\":\"ls\"}"
+     },
+     {
+      "call_id": "c2",
+      "name": "bash",
+      "arguments": "{}"
+     }
+    ],
+    "reply": "Checking. Done."
+   }
+  },
+  {
+   "name": "drop_reasoning",
+   "response": {
+    "output": {
+     "role": "assistant",
+     "content": "hi",
+     "reasoning_content": "r",
+     "reasoning_details": [
+      {
+       "type": "reasoning.encrypted",
+       "data": "x"
+      }
+     ],
+     "tool_calls": []
+    }
+   },
+   "keep_reasoning": false,
+   "expected": {
+    "items": [
+     {
+      "role": "assistant",
+      "content": "hi",
+      "tool_calls": []
+     }
+    ],
+    "calls": [],
+    "reply": "hi"
+   }
+  }
+ ],
+ "helpers": {
+  "tools_input": [
+   {
+    "type": "function",
+    "name": "bash",
+    "description": "run",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "command": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "command"
+     ]
+    }
+   }
+  ],
+  "user_plain": {
+   "role": "user",
+   "content": "ab"
+  },
+  "user_image": {
+   "role": "user",
+   "content": [
+    {
+     "type": "text",
+     "text": "see"
+    },
+    {
+     "type": "image_url",
+     "image_url": {
+      "url": "data:image/png;base64,QQ=="
+     }
+    }
+   ]
+  },
+  "note": {
+   "role": "user",
+   "content": "[harness] status"
+  },
+  "tool_result": {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "content": "ok"
+  },
+  "tools": [
+   {
+    "type": "function",
+    "function": {
+     "name": "bash",
+     "description": "run",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "command": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "command"
+      ]
+     }
+    }
+   }
+  ],
+  "pair_calls": {
+   "items": [
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "a"
+      },
+      {
+       "id": "b"
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "a",
+     "content": "ok"
+    },
+    {
+     "role": "user",
+     "content": "next"
+    }
+   ],
+   "text": "none",
+   "added": 1,
+   "expected_items": [
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "a"
+      },
+      {
+       "id": "b"
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "b",
+     "content": "none"
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "a",
+     "content": "ok"
+    },
+    {
+     "role": "user",
+     "content": "next"
+    }
+   ]
+  },
+  "open_calls": {
+   "items": [
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "id": "a"
+      },
+      {
+       "id": "b"
+      },
+      {}
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "a",
+     "content": "ok"
+    }
+   ],
+   "expected": [
+    "b",
+    null
+   ]
+  },
+  "strip_images": {
+   "items": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "keep"
+      },
+      {
+       "type": "image_url",
+       "image_url": {
+        "url": "u"
+       }
+      },
+      {
+       "type": "input_image",
+       "image_url": {
+        "url": "u"
+       }
+      },
+      {
+       "type": "image",
+       "source": {}
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "text"
+    }
+   ],
+   "expected_removed": 3,
+   "expected_items": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "keep"
+      },
+      {
+       "type": "text",
+       "text": "[harness] an attached image was removed because the API rejected it as invalid image data]"
+      },
+      {
+       "type": "text",
+       "text": "[harness] an attached image was removed because the API rejected it as invalid image data]"
+      },
+      {
+       "type": "text",
+       "text": "[harness] an attached image was removed because the API rejected it as invalid image data]"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "text"
+    }
+   ]
+  },
+  "strip_reasoning": {
+   "items": [
+    {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "a",
+     "reasoning": "b",
+     "reasoning_details": [
+      1
+     ],
+     "id": "keep"
+    }
+   ],
+   "expected_removed": 3,
+   "expected_items": [
+    {
+     "role": "assistant",
+     "content": "",
+     "id": "keep"
+    }
+   ]
+  },
+  "normalize_images": {
+   "items": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "image_url",
+       "image_url": {
+        "url": "data:image/png;base64,QQ=="
+       }
+      },
+      {
+       "type": "image_url",
+       "image_url": {
+        "image_url": {
+         "url": "https://example.test/a.png",
+         "detail": "high"
+        }
+       },
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      },
+      {
+       "type": "image",
+       "source": {
+        "type": "url",
+        "url": "https://example.test/b.jpg"
+       },
+       "detail": "low"
+      },
+      {
+       "type": "image",
+       "source": {
+        "type": "base64",
+        "media_type": "image/webp",
+        "data": "QUJD"
+       }
+      },
+      {
+       "type": "image",
+       "source": {
+        "type": "base64",
+        "media_type": "application/pdf",
+        "data": "QUJD"
+       }
+      },
+      {
+       "type": "input_image",
+       "image_url": "https://example.test/c.png"
+      },
+      {
+       "type": "input_image",
+       "image_url": {
+        "url": ""
+       },
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      },
+      {
+       "type": "input_image"
+      },
+      {
+       "type": "text",
+       "text": "untouched"
+      },
+      {
+       "type": "image_url",
+       "image_url": null,
+       "detail": "auto"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "image_url",
+       "image_url": {
+        "url": "data:image/png;base64,QQ=="
+       }
+      },
+      {
+       "type": "image_url",
+       "image_url": {
+        "url": "https://example.test/a.png",
+        "detail": "high"
+       },
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      },
+      {
+       "type": "image_url",
+       "image_url": {
+        "url": "https://example.test/b.jpg",
+        "detail": "low"
+       }
+      },
+      {
+       "type": "image_url",
+       "image_url": {
+        "url": "data:image/webp;base64,QUJD"
+       }
+      },
+      {
+       "type": "text",
+       "text": "[harness] image not sent: missing or invalid image URL or source."
+      },
+      {
+       "type": "image_url",
+       "image_url": {
+        "url": "https://example.test/c.png"
+       }
+      },
+      {
+       "type": "text",
+       "text": "[harness] image not sent: missing or invalid image URL or source.",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      },
+      {
+       "type": "text",
+       "text": "[harness] image not sent: missing or invalid image URL or source."
+      },
+      {
+       "type": "text",
+       "text": "untouched"
+      },
+      {
+       "type": "text",
+       "text": "[harness] image not sent: missing or invalid image URL or source."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

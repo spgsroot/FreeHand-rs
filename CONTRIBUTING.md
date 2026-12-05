@@ -28,21 +28,37 @@ Freehand has one design rule: **minimal for the model, complete for the human.**
 
 ## Pull requests
 
+The product and the agent loop are the Rust workspace:
+
 ```bash
-uv sync --extra dev
-uv run pyflakes src tests
-uv run pytest -q
+cargo metadata --locked --format-version 1
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
 ```
 
-Both checks must pass. For faster local feedback, run `uv run pytest -q --suite=core`; real-browser tests run with
-`uv run pytest -q --suite=browser --require-browser`. The default command still runs everything. See
-[CI checks and troubleshooting](docs/ci.md) for partitions, failure artifacts and the required PR check.
+All four must pass. Additional checks depend on what changed:
 
-Both suites must pass before merging code changes. In addition:
+- **Browser page or WebAssembly:** `sh scripts/web-wasm.sh --check` must match the committed module. After changing
+  `crates/freehand-web`, regenerate it with `sh scripts/web-wasm.sh` and commit `src/web/wasm/`.
+- **Native browser acceptance:** run the Chrome suite listed in [CI checks](docs/ci.md) with Chrome or Chromium
+  installed; `FREEHAND_CHROME` names a non-standard executable.
+- **Desktop shell:** run `cargo fmt --all -- --check`, `cargo clippy --locked --all-targets -- -D warnings` and
+  `cargo test --locked` with `--manifest-path crates/freehand-desktop/Cargo.toml`. Linux needs the Tauri
+  prerequisites listed in [crates/freehand-desktop/README.md](crates/freehand-desktop/README.md).
+- **Harbor adapter:** run the same three commands from `crates/freehand-harbor/`.
+- **Native release publisher:** run them with `--manifest-path crates/freehand-desktop/tools/native-release/Cargo.toml`.
+- **Bundled model or icon assets:** run `cargo test --manifest-path tools/asset-generators/Cargo.toml`; the
+  generator commands and input manifests are in [tools/asset-generators/README.md](tools/asset-generators/README.md).
+- **Workflows or release scripts:** run `actionlint` and `cargo test --locked -p freehand-ci`.
 
-- Add or update a test for any change in behaviour. Tests run offline against the scripted fake model APIs in
-  `tests/`.
-- `src/freehand/runtime/` uses only the standard library and must import on Python 3.9.
+See [CI checks and troubleshooting](docs/ci.md) for the jobs and their local equivalents. In addition:
+
+- Add or update a test for any change in behaviour. Tests run offline against scripted fake model APIs and synthetic
+  daemons in `tests/`; never call a real model API from a test.
+- The native benchmark path must not need Python inside a task container.
+- Keep the Cargo workspace version, `crates/freehand-desktop/Cargo.toml` and
+  `crates/freehand-harbor/native.json` aligned.
 - Add a line under "Unreleased" in [CHANGELOG.md](CHANGELOG.md).
 - Keep a pull request to one change.
 
@@ -53,19 +69,21 @@ repository.
 ## Layout
 
 ```
-src/freehand/runtime/    stdlib-only agent loop (agent.py, providers.py, auth.py, run.sh); also runs in task containers
-src/freehand/cli.py      command line; ui.py the interactive session; tui.py the input area and pickers;
-                         session.py sessions and first-message context; export.py the HTML export
-src/freehand/control.py  a session driven by a program; server.py and web/ the browser interface on top of it
-src/freehand/mcp.py      MCP client behind `freehand mcp`
-desktop/                 Electron shell around `freehand web`
-src/freehand/prompt.md   system prompt ({transcript_path} and {image_part} are filled in at startup)
-src/freehand/integrations/harbor.py   Harbor adapter for benchmark runs
-tests/                   offline tests against scripted fake model APIs
+src/runtime/                 agent loop, providers, traces and the benchmark turn (no Python in the container)
+src/storage/                 profile, sessions, settings, credentials, hooks and workbench state on disk
+src/tui/                     terminal interface, input editor and slash commands
+src/web/                     loopback HTTP boundary, page assets and the native web service
+crates/freehand-web/         browser terminal, composer and page renderer compiled to WebAssembly
+crates/freehand-desktop/     Tauri 2 desktop shell around `freehand web --background --json`
+crates/freehand-desktop/tools/native-release/  Rust release-matrix verifier and draft publisher
+crates/freehand-harbor/      Harbor glue wheel, native extension and release-archive stager
+tools/asset-generators/      offline model, metadata and file-icon generators
+src/freehand/prompt.md       system prompt ({transcript_path} and {image_part} are filled in at startup)
+scripts/                     archive packaging, WebAssembly build and release helpers
+tests/                       offline Rust, browser and workflow-contract tests
 ```
 
-The runtime needs only Python 3.9+ and no packages, so the code that ships is the code that runs in benchmark
-containers.
+The native binary carries the agent runtime, so a benchmark container needs no Python.
 
 ## Reporting bugs
 
@@ -77,4 +95,5 @@ Security problems are not reported in issues: see [SECURITY.md](SECURITY.md).
 
 ## Releases
 
-See [the release checklist](docs/releasing.md) for mandatory checks, desktop dependency overrides and platform targets.
+See [the release checklist](docs/releasing.md) for mandatory checks, native CLI archives, desktop signing and
+platform targets.

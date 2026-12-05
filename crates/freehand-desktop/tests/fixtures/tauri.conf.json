@@ -1,0 +1,25 @@
+{
+  "productName": "FreehandTest",
+  "version": "0.1.2",
+  "identifier": "com.microsoft.freehand.test",
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": [
+      "../../icons/icon.png"
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [],
+      "pubkey": "",
+      "requireSignedVersion": true,
+      "dangerousInsecureTransportProtocol": true
+    }
+  }
+}

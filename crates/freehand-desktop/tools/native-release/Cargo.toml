@@ -1,0 +1,20 @@
+[package]
+name = "native-release"
+version = "0.1.2"
+edition = "2024"
+rust-version = "1.98"
+publish = false
+
+[workspace]
+resolver = "3"
+
+[dependencies]
+base64 = "0.22"
+minisign-verify = "0.3"
+semver = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+
+[dev-dependencies]
+minisign = "0.10"
+tempfile = "3"

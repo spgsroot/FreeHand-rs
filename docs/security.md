@@ -5,7 +5,9 @@ boundary around Freehand, and inside it every decision is the model's.
 
 - **Commands run as you.** Every command the model runs can read and write any file your account can, use the
   network, and use your credentials (SSH keys, git, cloud CLIs). Nothing asks first, in the terminal, the browser or a
-  headless run. A `pre_bash` hook in `~/.freehand/config.json` sees each command first and can refuse it.
+  headless run. Hooks are configured only in `~/.freehand/config.json` and run with your permissions; a non-zero
+  `pre_bash` exit can refuse a command. A repository cannot add a hook, and the hook has the same trust boundary as
+  the rest of the profile; see [the hook contract](config.md#hook-contract).
 - **For code you do not trust, use a container or a VM.** [container.md](container.md) has a Dockerfile
   and the commands to run Freehand in it on your project, signed in, without the rest of your home directory.
 - **Repository content is untrusted input.** The first time you start Freehand in a folder it asks whether you trust
@@ -22,8 +24,9 @@ boundary around Freehand, and inside it every decision is the model's.
   Files your `.gitignore` excludes, files over 1 MB, dependency and cache folders (`node_modules`, `.venv`, ...),
   anything outside the working directory and anything sent over the network are not covered.
 - **Local files.** Credentials (the sign-in and saved API keys) are stored in `~/.freehand/auth.json` (mode 0600).
-  Commands run as you, so they can read it too. Sessions in `~/.freehand/sessions/` are plain text and contain
-  everything the model saw, including any secret a command printed.
+  Commands run as you, so they can read it too. GitHub Copilot sign-in state is managed by the official runtime under
+  the profile; Freehand stores only a credential-free `copilot-status.json`. Sessions and traces under
+  `~/.freehand/` are plain text and contain everything the model saw, including any secret a command printed.
 - **The browser interface is local.** `freehand web` listens on 127.0.0.1 and answers only requests that carry the
   token in the address it prints. Whoever has that address while it runs can run commands as you.
 - **MCP servers are yours.** They come from your own `config.json`, never from a repository, and a call runs with
@@ -35,7 +38,14 @@ boundary around Freehand, and inside it every decision is the model's.
     hosts are never sent, and model brand icons are bundled locally);
   - `freehand models --sync`, when you run it, reads `model_catalog_url` (default `https://models.dev/api.json`; set it
     to `null` in `config.json` to disable);
-  - installed desktop releases check GitHub Releases for updates (disabled in development builds).
+  - `freehand update`, when you run it, checks GitHub's release API and downloads the matching archive and its
+    `SHA256SUMS-cli.txt`; the installer verifies the checksum before replacing the binary. Source checkouts are
+    refused before any request;
+  - installed desktop releases may check GitHub Releases for updates. A build that carries an updater key verifies
+    the signed version and bundle before installing; development builds and unsigned previews do not install
+    updates in place. The public signed update matrix has not been exercised by this repository;
+  - when you use GitHub Copilot, the official runtime talks to GitHub for sign-in, policy and inference under its
+    own credentials and terms.
 - **Safety refusals stop the turn.** When a provider's safety classifier stops a response, nothing from that response
   is kept or run, and the request is not retried on another model.
 

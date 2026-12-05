@@ -6,6 +6,7 @@ __pycache__/
 *.egg-info/
 /build/
 dist/
+/target/
 node_modules/
 .DS_Store
 
@@ -13,7 +14,3 @@ node_modules/
 .env
 .env.*
 .claude/
-
-# Self-contained desktop CLI build output
-/desktop/runtime/
-/desktop/.pyinstaller/

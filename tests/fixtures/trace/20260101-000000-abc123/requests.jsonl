@@ -1,0 +1,5 @@
+{"n":1,"kind":"request","ts":1796419782.266,"turn":1,"frame":"1ba47147bda7154c327884175e70705c391ad5d4ddd75b23f612d10d14d5dda0","key":"input","keep":0,"add":["3525a0a1772a43f4cbf9966163aed01742774ef15e50edbc475685f567516be7"],"items":1,"sha":"20df0725487696521aefa757e03d838acc930fc1cb49f6bf8dbd1e6686c6b673","bytes":278}
+{"n":1,"kind":"response","ts":1796419782.269,"ok":false,"status":503,"error":"overloaded, try again","latency_s":0.1}
+{"n":2,"kind":"request","ts":1796419782.271,"turn":2,"frame":"1ba47147bda7154c327884175e70705c391ad5d4ddd75b23f612d10d14d5dda0","key":"input","keep":1,"add":["a07eb513e61400752101b34ed1b7b57399befef47f45c6714e0de2228438af4d"],"items":2,"sha":"2cd0b68dc56c56c8d47d7a40814fddac9dc25259e88fc8df7b93c6763e524101","bytes":372}
+{"n":2,"kind":"response","ts":1796419782.274,"ok":true,"output":["0fe53b310616a1eaec689dfabe41db676d9e828f3dcebe62db04142e6d9b47c4"],"usage":{"input_tokens":10,"output_tokens":2}}
+{"kind":"edit","ts":1796419782.276,"turn":1,"when":"between turns","removed":["a07eb513e61400752101b34ed1b7b57399befef47f45c6714e0de2228438af4d"],"added":[],"after":["3525a0a1772a43f4cbf9966163aed01742774ef15e50edbc475685f567516be7"]}

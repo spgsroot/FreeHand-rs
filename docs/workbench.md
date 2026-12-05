@@ -6,7 +6,8 @@ here serves the person using Freehand; none of them add model tools, alter the p
 or approval prompts.
 
 See [web-ui.md](web-ui.md) for general interface behaviour and keyboard interactions, and
-[desktop/README.md](../desktop/README.md) for building and running the desktop app.
+[crates/freehand-desktop/README.md](../crates/freehand-desktop/README.md) for building and running the
+native desktop app.
 
 ## Layout and navigation
 
@@ -38,10 +39,10 @@ See [web-ui.md](web-ui.md) for general interface behaviour and keyboard interact
 | External editors | Open a file (at line) or folder with VS Code, Cursor, Windsurf or Zed CLIs when the chosen editor's CLI is installed. |
 | Files and artifacts | Full project file tree and session data directory, modified filter, recent-modified sort, copy path, download, reveal/open in system app and Save As. |
 | Inline preview | Images, Markdown (source or rendered), UTF-8 text, PDF (up to 30 MB) and CSV/TSV (up to 2 MB, first 1,000 rows × 100 columns). HTML and SVG are shown as source text and never executed. |
-| Web preview | Connects to a local port you started in a terminal, with desktop/mobile widths and an open-in-browser link. Does not start servers automatically. |
+| Web preview | Opens a local dev server in a sandboxed browser frame or a separate Tauri window. |
 | Project migration | Copy or move files from a **No project** workspace into a project folder. The original conversation and context remain unchanged; the target project starts a fresh conversation. |
 | Storage and cleanup | Shows size, file count and owners (including empty chats, forks and Trash) for each workspace; only unreferenced directories can be removed. |
-| Desktop packaging | Self-contained CLI bundling, macOS signing/notarization config, explicit release workflow and `electron-updater`; see [desktop/README.md](../desktop/README.md). |
+| Desktop packaging | Self-contained CLI bundling, Tauri 2 installers, macOS signing/notarization configuration and updater artifacts in the explicit release workflow. See [crates/freehand-desktop/README.md](../crates/freehand-desktop/README.md). |
 | Startup and recovery | Automatically reconnects to the local service while keeping sessions intact; offers retry, CLI selection, data-folder access and backup-before-reset for invalid config files. |
 | Drafts and preferences | Persisted in server-side SQLite rather than port-bound `localStorage` alone, saving draft text, completed attachments and UI preferences together. |
 | Service health | Shows process status, version, disk, Git, draft storage status, copyable diagnostics, draft export and desktop service restart. |
@@ -89,7 +90,7 @@ its existing behaviour.
   desktop app also keeps a `0600` write-ahead copy and replays unacknowledged edits after a service restart.
 - **Integrated terminals:** terminals survive panel switches and window closes/reopens, and stop when the background
   service restarts (restarting the service is refused while a model turn is running). The built-in terminal renderer
-  (`src/freehand/web/terminal.js`) supports 16/256/true colour, text attributes, cursor movement, scroll regions,
+  (`crates/freehand-web`, compiled to WebAssembly) supports 16/256/true colour, text attributes, cursor movement, scroll regions,
   line/character insert and delete, alternate screen, bracketed paste, application cursor keys, wide CJK characters
   and 3,000 lines of scrollback. Mouse reporting and terminal graphics protocols are not supported; use an external
   terminal for programs that require them. Terminal output never executes HTML or OSC clipboard sequences.

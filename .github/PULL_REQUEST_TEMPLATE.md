@@ -8,7 +8,8 @@
 
 ## Checklist
 
-- [ ] `uv run pyflakes src tests` prints nothing and `uv run pytest -q` passes
+- [ ] `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`,
+  and `cargo test --workspace --locked` pass
 - [ ] A line under "Unreleased" in `CHANGELOG.md`
 - [ ] No change to what the model sees (prompt, tool descriptions, status line, notes), or benchmark evidence is attached
-- [ ] `src/freehand/runtime/` still uses only the standard library and imports on Python 3.9
+- [ ] The benchmark CLI still runs in a Linux task container without Python

@@ -1,82 +1,100 @@
 # CI: fast feedback, complete checks
 
-The normal entry point is [CI](../.github/workflows/ci.yml). It runs for every PR and every push to `main`.
-The release workflows reuse it **on the release commit**, not on an unrelated green revision of `main`.
+The normal entry point is [CI](../.github/workflows/ci.yml). It runs for every PR and every push to `main`. Release
+callers reuse it **on the release commit**, not on an unrelated green revision of `main`.
 
 ```text
 change scope ──┐
-quick checks ──┴─► core + browser + runtime/install/dependencies ──► CI result
+workflow checks ─┴─► native (Linux, macOS) + native browser (Linux, macOS) ──► CI result
 ```
 
 ## What runs
 
 | Check | Coverage |
 | --- | --- |
-| Quick checks | Python/JS/workflow syntax, CI contracts, documentation assets, wheel and sdist builds; runs once |
-| Core | Non-browser tests, including backend and Node contracts: Linux/macOS × Python 3.10/3.14 |
-| Browser | Chrome-required journeys and UI interactions: Linux/macOS × three shards, on Python 3.10 |
-| Runtime / install / dependencies | Python 3.9 imports, installer smoke test, desktop dependency audit/contracts |
+| Change scope | Classifies documentation-only changes; every PR still gets a final check |
+| Workflow checks | Actionlint, CI/release contract tests and the workflow helper scripts |
+| Native Rust | `cargo metadata --locked`, `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked` on Linux and macOS |
+| Native Rust extras | Release-publisher, Tauri and Harbor tests, Wasm parity, and `cargo install --locked --path . --bin freehand` |
+| Native browser | Chrome-driven acceptance of the native page, server, and workbench with `FREEHAND_REQUIRE_BROWSER=1` |
 | CI result | Always runs; verifies that every applicable job succeeded and writes a readable summary |
 
-Core and browser are disjoint test sets. The default `pytest -q` still runs their union. CI does not retry failed
-tests automatically, turn errors into warnings, or accept a missing browser. JUnit results and the 20 slowest test
-phases are recorded; a test stalled for two minutes dumps thread stacks. Browser failures also retain screenshots
-and bounded diagnostic state. Artifact names include
-the platform and shard so that results cannot overwrite one another.
+The Linux native job also checks the Rust asset generators against their committed output fixtures.
+The Harbor job uses Python 3.12 only as the host for the compiled adapter and its offline host contract.
+
+The desktop release and `cli-native.yml` are artifact producers, not PR checks. `cli-native.yml` builds the four
+native CLI archives, verifies the merged `SHA256SUMS-cli.txt`, and installs the Linux archive with `install.sh` before
+uploading one workflow artifact. The desktop release workflow calls it only when publishing and merges the result
+through the Rust native-release helper. Neither workflow uploads a release on a tag push; see
+[Releasing](releasing.md).
 
 A small allowlist of root documentation and files under `docs/` takes the quick path. A source change mixed with
-docs, an unknown file type, a missing diff base, or any release caller takes the full path. Renaming a source file
-into documentation is still a source change. We do **not** skip the workflow with `paths-ignore`: every PR gets a
-final check, including docs-only PRs.
+docs, an unknown file type, a missing diff base, or any release caller takes the full native path. Renaming a source
+file into documentation is still a source change. We do **not** skip the workflow with `paths-ignore`: every PR gets
+a final check, including docs-only PRs.
 
 Superseded PR runs and ordinary `main` runs are cancelled. Release callers have separate concurrency groups and are
-not cancelled by ordinary CI runs. Desktop packaging relies on the shared source checks instead of running the full
-suite again on all three packaging runners; native dependency and built-binary smoke checks remain in place.
+not cancelled by ordinary CI runs.
 
 ## Required-check migration
 
-Configure branch protection/rulesets to require **`CI result`**, rather than individual matrix job names. Do this
-when adopting the workflow: the former `test (...)` and `ui` job names no longer exist, and platform jobs are
-intentionally skipped for documentation-only PRs. Workflow files cannot change the repository's ruleset for you.
+Configure branch protection/rulesets to require **`CI result`**, rather than individual matrix job names. The former
+`test (...)` and `ui` job names no longer exist, and platform jobs are intentionally skipped for documentation-only
+PRs. Workflow files cannot change the repository's ruleset for you.
 
 The result gate only accepts skipped platform jobs after a successful documentation-only classification. A failure,
 cancellation, missing scope output or missing job result cannot pass the gate. Releases never use the docs exception.
 
 ## Reproduce locally
 
+Run the same native checks from the repository root:
+
 ```sh
-uv sync --locked --extra dev
-uv run pyflakes src tests .github/scripts
-uv run pytest -q                                  # everything, as before
-uv run pytest -q --suite=core --durations=20       # no Chrome needed
-uv run pytest -q --suite=browser --require-browser --shard=2/3 --durations=20
-uv run pytest -q tests/test_ci.py tests/test_release_workflows.py
+cargo metadata --locked --format-version 1
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+sh scripts/web-wasm.sh --check
+
+manifest=crates/freehand-desktop/tools/native-release/Cargo.toml
+cargo fmt --manifest-path "$manifest" --all -- --check
+cargo clippy --locked --manifest-path "$manifest" --all-targets -- -D warnings
+cargo test --locked --manifest-path "$manifest"
+cargo test --locked --manifest-path tools/asset-generators/Cargo.toml
+
+(cd crates/freehand-harbor && cargo test --locked)
+bash crates/freehand-harbor/tests/run_host_contract.sh   # Python 3.12 host; no model API or container
+cargo test --manifest-path crates/freehand-desktop/Cargo.toml   # Linux needs the Tauri prerequisites
+FREEHAND_REQUIRE_BROWSER=1 cargo test --locked \
+  --test web_native_browser --test web_native_dialogs --test web_native_previews \
+  --test web_native_settings --test web_native_sidebar --test web_native_workbench
 ```
 
-All test functions and fixtures constructing a `CDPPage` request the shared `chrome_binary` fixture. Tests depending
-on it are classified as browser tests automatically, including imported, renamed and nested page fixtures. A regression
-test enforces this dependency so reusing a fixture cannot silently send browser work to a job without Chrome or fonts.
-An explicit `browser` marker is also supported. Sharding hashes the full pytest node ID with SHA-256, not Python's
-randomized `hash()`. Collection tests verify that the two suites cover every test exactly once, imported browser
-fixtures stay in the browser suite, and shards cover that suite without overlap. Run the same shard number/count to
-reproduce a CI failure; no parallel-test plugin is needed.
+For workflow or release-script changes, run the Workflow checks locally:
+
+```sh
+actionlint
+cargo test --locked -p freehand-ci
+```
+
+`sh scripts/web-wasm.sh --check` rebuilds the module in a temporary directory and compares it with `src/web/wasm/`;
+only the Linux native job installs `wasm-pack` for it. `tests/cli_package.rs` stages fake archives and exercises the
+success path and every failure path without network access.
 
 ## Reading a red check
-
-Browser jobs first restore Chrome's `.app` bundle on macOS and check that its renderer responds. An invalid browser
-installation fails immediately at that step, rather than timing out once per test. Startup failures also close the
-browser and its temporary profile. `--version` alone is not enough: Chrome can print its version while unable to render.
 
 Start with the **CI result** job summary, then open the failed job's test output and artifacts. Do not infer the cause
 from a red badge alone:
 
 - A test assertion needs investigation; a passing rerun is evidence of instability, not proof of a fix.
-- Browser startup or communication errors need the failure diagnostics and runner timings. Do not solve them by
-  disabling assertions or endlessly increasing waits.
-- A failed npm audit is a dependency issue. Do not omit build dependencies or run `npm audit fix --force` blindly.
-- A green shared CI followed by a red publishing job is a **release** failure. PyPI `invalid-publisher` requires the
-  maintainer to configure the matching trusted publisher/environment in PyPI. Linux deb packaging requires valid
-  package homepage and maintainer metadata. Neither is fixed by rerunning the test suite.
+- Native browser failures need the Chrome setup step output and the failure diagnostics. A missing browser must fail
+  rather than silently skip the suite.
+- A Wasm comparison failure means `src/web/wasm/` does not match its source; regenerate it with
+  `sh scripts/web-wasm.sh` and review the diff.
+- A release-matrix failure names a missing, extra, or checksum-mismatched archive. Do not weaken the manifest check
+  to make a draft; fix the archive set instead.
+- A green shared CI followed by a red draft-publish job is a **release** failure, not a test failure. The publisher
+  refuses an existing release or asset and never overwrites one.
 
-Compare actual job and queue timings after rollout before promising a wall-clock target. The workflow reduces
-repeated work and splits browser tests; runner availability and the slowest shard still determine elapsed time.
+Compare actual job timings after rollout before promising a wall-clock target. Runner availability and the slowest
+job still determine elapsed time.

@@ -1,0 +1,21 @@
+{
+ "provider": "openai-responses",
+ "model": "fixture-model",
+ "reasoning_effort": "high",
+ "workdir": "/fixture/project",
+ "auth": "auto",
+ "api_key_env": "OPENAI_API_KEY",
+ "retry_budget_s": null,
+ "api_base": "http://127.0.0.1:18080",
+ "gateway": null,
+ "connection_id": "fixture-connection",
+ "model_defaults": {
+  "reasoning_effort": "high",
+  "context_window": null,
+  "max_output_tokens": null,
+  "request_extra": null,
+  "service_tier": null
+ },
+ "context_window": null,
+ "project_instructions": true
+}

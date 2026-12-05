@@ -1,0 +1,4 @@
+{"h":"3525a0a1772a43f4cbf9966163aed01742774ef15e50edbc475685f567516be7","v":{"type":"message","role":"user","content":[{"type":"input_text","text":"hello é 😀"}]}}
+{"h":"1ba47147bda7154c327884175e70705c391ad5d4ddd75b23f612d10d14d5dda0","v":{"model":"fixture-model","instructions":"check trace","input":"<items>","tools":[{"type":"function","name":"bash","parameters":{"type":"object"}}],"stream":true}}
+{"h":"a07eb513e61400752101b34ed1b7b57399befef47f45c6714e0de2228438af4d","v":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"ok"}]}}
+{"h":"0fe53b310616a1eaec689dfabe41db676d9e828f3dcebe62db04142e6d9b47c4","v":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"done"}]}}

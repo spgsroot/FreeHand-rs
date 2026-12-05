@@ -1,0 +1,34 @@
+{
+ "projects": {
+  "/fixture/project": "trusted"
+ },
+ "connections": {
+  "current": {
+   "name": "OpenAI",
+   "config": {}
+  },
+  "fixture-connection": {
+   "name": "Current connection",
+   "config": {
+    "provider": "openai-responses",
+    "model": "fixture-model",
+    "api_base": "http://127.0.0.1:18080"
+   }
+  }
+ },
+ "active_connection": "fixture-connection",
+ "provider": "openai-responses",
+ "api_base": "http://127.0.0.1:18080",
+ "model": "fixture-model",
+ "theme": "dark",
+ "session_titles": "auto",
+ "legacy_unknown_setting": {
+  "kept": true,
+  "numbers": [
+   1,
+   2,
+   3
+  ]
+ },
+ "future_flag": "unrecognized-by-0.1.2"
+}

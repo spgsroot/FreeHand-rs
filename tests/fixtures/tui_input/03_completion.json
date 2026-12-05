@@ -1,0 +1,17 @@
+{
+  "name": "completion",
+  "completions": [
+    {"insert": "/help", "label": "/help", "description": "show the commands", "submit": false},
+    {"insert": "/hello", "label": "/hello", "description": "say hello", "submit": false}
+  ],
+  "runs": [
+    {
+      "steps": ["/he", "\t", "\r", "\u0004"],
+      "events": [
+        {"event": "submit", "text": "/help"},
+        {"event": "exit"}
+      ],
+      "screen": ["show the commands", "/help"]
+    }
+  ]
+}

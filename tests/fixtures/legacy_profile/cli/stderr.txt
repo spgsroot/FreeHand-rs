@@ -1,0 +1,6 @@
+ ├─ $ printf 'hello from legacy fixture\n' > note.txt
+ │    (no output)
+
+ ├─ Recorded the note.
+
+fixture-model · high · context 1.0K · session in 2.0K (90% cached) out 100 · done · session /fixture/home/sessions/20260101-000000-abc123

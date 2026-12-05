@@ -116,7 +116,9 @@ add model tools, change messages, or introduce automatic agent workflows.
   removable cards with a filename, type and size; macOS/Windows add a system thumbnail when available. They send
   a local file reference, not the thumbnail or binary contents. The full path is in the card's tooltip, not the
   editable message; hold Shift while dropping to insert the path as text instead. Browser-only drops of binary
-  files still require placing the file in the project and mentioning it with **@**.
+  files still require placing the file in the project and mentioning it with **@**. The Tauri shell has no native
+  path or thumbnail bridge for dropped binary/Office files yet, so those drops fall back to the browser path while
+  text and image attachments keep working.
 - Sent local-file references appear as filename/type pills above the message text, including older conversations
   and after a reload. Only standalone absolute file references are collapsed; prose, shell commands and code blocks
   stay as written. Copy and retry retain the original text/paths; editing and rewinding restore attachment controls.
@@ -127,24 +129,23 @@ add model tools, change messages, or introduce automatic agent workflows.
   choices and favorites are local browser preferences, not model configuration or additional API calls. Search,
   custom model names and reasoning effort remain available.
 - A model's brand icon comes before its name in the composer and the picker. The icons and the index that says
-  whose model a name is ship with Freehand (`model-icons.json`, written by `scripts/model-icons.py` from the
-  [models.dev](https://models.dev) catalog and the [LobeHub icon set](https://github.com/lobehub/lobe-icons)), so
-  nothing is fetched to draw them. A name the index does not know gets the icon of a brand word in it, or none.
+  whose model a name is ship with Freehand (`model-icons.json`, written by
+  [tools/asset-generators](../tools/asset-generators/README.md) from the [models.dev](https://models.dev) catalog
+  and the [LobeHub icon set](https://github.com/lobehub/lobe-icons)), so nothing is fetched to draw them. A name the
+  index does not know gets the icon of a brand word in it, or none.
 
 ## Interaction checks
 
-Run the same UI gate as CI from the repository root:
+Run the same native browser gate as CI from the repository root:
 
 ```bash
-FREEHAND_UI_ARTIFACTS=/tmp/freehand-ui/failures \
-FREEHAND_UI_SCREENSHOTS=/tmp/freehand-ui/screenshots \
-uv run pytest --require-browser -q \
-  tests/test_browser_harness.py tests/test_web_*.py tests/test_desktop_*.py
+FREEHAND_REQUIRE_BROWSER=1 cargo test --test web_native_browser --locked
 ```
 
-Chrome/Chromium must be installed; `FREEHAND_CHROME` can name its executable. `--require-browser` fails early if
-none is available, so skipped browser tests cannot silently pass this gate. Tests use an isolated Freehand home,
-temporary projects and fake responses, never the person's chats, credentials or a real model API.
+Chrome or Chromium must be installed; `FREEHAND_CHROME` names a non-standard executable. Without
+`FREEHAND_REQUIRE_BROWSER=1` a missing browser skips the test, so the CI gate sets it to fail instead. The test uses
+an isolated Freehand home, temporary projects, a temporary browser profile and a scripted local Responses server;
+it never touches the person's chats, credentials or a real model API.
 
 | Contract | Coverage |
 | --- | --- |

@@ -1,0 +1,14 @@
+{
+  "name": "cancel-exit",
+  "runs": [
+    {
+      "steps": ["draft", "\u0003", "\u001b[A", "\r", "\u0003\u0003"],
+      "events": [
+        {"event": "cancel"},
+        {"event": "submit", "text": "draft"},
+        {"event": "exit"}
+      ],
+      "screen": ["Cleared · ↑ brings it back", "draft"]
+    }
+  ]
+}

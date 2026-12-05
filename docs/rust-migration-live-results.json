@@ -1,0 +1,220 @@
+{
+  "release_headless": [
+    {
+      "surface": "headless",
+      "impl": "rust",
+      "state": "PASS",
+      "rc": 0,
+      "elapsed_ms": 1695,
+      "result_status": "done",
+      "tool_start": 1,
+      "tool_end": 1,
+      "streamed_text_events": 1,
+      "exact_file": true,
+      "reply_contains_fixture": true,
+      "resume": true,
+      "fork": true,
+      "fork_leaves_parent_unchanged": true,
+      "list": true,
+      "md_export": true,
+      "html_export": true,
+      "trace_verify": true,
+      "model": "DeepSeek V4.1 Flash A"
+    },
+    {
+      "surface": "headless",
+      "impl": "python",
+      "state": "PASS",
+      "rc": 0,
+      "elapsed_ms": 1777,
+      "result_status": "done",
+      "tool_start": 1,
+      "tool_end": 1,
+      "streamed_text_events": 2,
+      "exact_file": true,
+      "reply_contains_fixture": true,
+      "resume": true,
+      "fork": true,
+      "fork_leaves_parent_unchanged": false,
+      "list": true,
+      "md_export": true,
+      "html_export": true,
+      "trace_verify": true,
+      "model": "DeepSeek V4.1 Flash A"
+    },
+    {
+      "surface": "headless",
+      "impl": "rust",
+      "state": "PASS",
+      "rc": 0,
+      "elapsed_ms": 1142,
+      "result_status": "done",
+      "tool_start": 1,
+      "tool_end": 1,
+      "streamed_text_events": 1,
+      "exact_file": true,
+      "reply_contains_fixture": true,
+      "model": "DeepSeek V4.1 Flash B"
+    },
+    {
+      "surface": "headless",
+      "impl": "python",
+      "state": "PASS",
+      "rc": 0,
+      "elapsed_ms": 1956,
+      "result_status": "done",
+      "tool_start": 1,
+      "tool_end": 1,
+      "streamed_text_events": 3,
+      "exact_file": true,
+      "reply_contains_fixture": true,
+      "model": "DeepSeek V4.1 Flash B"
+    },
+    {
+      "surface": "headless",
+      "impl": "rust",
+      "state": "PASS",
+      "rc": 0,
+      "elapsed_ms": 895,
+      "result_status": "done",
+      "tool_start": 1,
+      "tool_end": 1,
+      "streamed_text_events": 1,
+      "exact_file": true,
+      "reply_contains_fixture": true,
+      "model": "GLM-5.3"
+    },
+    {
+      "surface": "headless",
+      "impl": "python",
+      "state": "PASS",
+      "rc": 0,
+      "elapsed_ms": 1640,
+      "result_status": "done",
+      "tool_start": 1,
+      "tool_end": 1,
+      "streamed_text_events": 2,
+      "exact_file": true,
+      "reply_contains_fixture": true,
+      "model": "GLM-5.3"
+    }
+  ],
+  "gateway_failure": [
+    {
+      "surface": "headless",
+      "impl": "rust",
+      "state": "FAIL",
+      "reason": "http_504",
+      "rc": 1,
+      "elapsed_ms": 30418,
+      "result_status": "error",
+      "tool_start": 0,
+      "tool_end": 0,
+      "streamed_text_events": 0,
+      "exact_file": false,
+      "reply_contains_fixture": false,
+      "model": "Qwen 3.8 Flash Next"
+    },
+    {
+      "surface": "headless",
+      "impl": "python",
+      "state": "FAIL",
+      "reason": "http_504",
+      "rc": 1,
+      "elapsed_ms": 30919,
+      "result_status": "error",
+      "tool_start": 0,
+      "tool_end": 0,
+      "streamed_text_events": 0,
+      "exact_file": false,
+      "reply_contains_fixture": false,
+      "model": "Qwen 3.8 Flash Next"
+    }
+  ],
+  "browser": [
+    {
+      "surface": "browser",
+      "impl": "python",
+      "state": "PASS",
+      "exact_file": true,
+      "reload_history": true,
+      "js_exceptions": 0,
+      "model": "DeepSeek V4.1 Flash A"
+    },
+    {
+      "surface": "browser",
+      "impl": "rust",
+      "state": "PASS",
+      "exact_file": true,
+      "reload_history": true,
+      "js_exceptions": 0,
+      "model": "DeepSeek V4.1 Flash A"
+    }
+  ],
+  "terminal_positional": [
+    {
+      "surface": "terminal",
+      "impl": "python",
+      "state": "FAIL",
+      "reason": "AssertionError",
+      "phase": "stream_tool_turn",
+      "model": "DeepSeek V4.1 Flash A"
+    },
+    {
+      "surface": "terminal",
+      "impl": "rust",
+      "state": "PASS",
+      "exact_file": true,
+      "exit": 0,
+      "model": "DeepSeek V4.1 Flash A"
+    }
+  ],
+  "terminal_typed": [
+    {
+      "surface": "terminal",
+      "impl": "python",
+      "state": "PASS",
+      "exact_file": true,
+      "exit": 0,
+      "model": "DeepSeek V4.1 Flash A"
+    }
+  ],
+  "mcp": [
+    {
+      "surface": "mcp",
+      "impl": "python",
+      "state": "PASS",
+      "result_status": "done",
+      "reply_contains_fixture": true,
+      "tool_calls": 1
+    },
+    {
+      "surface": "mcp",
+      "impl": "rust",
+      "state": "PASS",
+      "result_status": "done",
+      "reply_contains_fixture": true,
+      "tool_calls": 1
+    }
+  ],
+  "cross_profile": [
+    {
+      "surface": "cross_profile",
+      "impl": "rust",
+      "same_session": true,
+      "recalled_fixture": true,
+      "trace_ok": true,
+      "model_catalog_count": 4,
+      "model_catalog_rc": 0
+    },
+    {
+      "surface": "cross_profile",
+      "impl": "python",
+      "same_session": true,
+      "recalled_fixture": true,
+      "trace_ok": true,
+      "model_catalog_count": 4,
+      "model_catalog_rc": 0
+    }
+  ]
+}

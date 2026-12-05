@@ -1,0 +1,19 @@
+[workspace]
+
+[package]
+name = "freehand-harbor-stage"
+version = "0.1.2"
+edition = "2024"
+description = "Standalone stager for the pinned Freehand Linux release archives."
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "freehand-harbor-stage"
+path = "src/main.rs"
+
+[dependencies]
+flate2 = "1"
+serde_json = "1"
+sha2 = "0.10"
+tar = "0.4"

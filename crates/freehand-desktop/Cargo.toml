@@ -1,0 +1,43 @@
+[package]
+name = "freehand-desktop"
+version = "0.1.2"
+edition = "2024"
+rust-version = "1.98"
+license = "MIT"
+description = "Freehand's native desktop shell: a Tauri window around `freehand web --background --json`."
+publish = false
+
+# Tauri drags in WebKit/GTK and is only needed for the desktop app; a separate workspace keeps
+# `cargo test` for the CLI from requiring them.
+[workspace]
+resolver = "3"
+
+[lib]
+name = "freehand_desktop"
+path = "src/lib.rs"
+
+[[bin]]
+name = "freehand-desktop"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+base64 = "0.22"
+reqwest = { version = "0.13", default-features = false, features = ["native-tls", "charset", "http2", "system-proxy"] }
+semver = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+tauri = { version = "2.13", features = [] }
+tauri-plugin-dialog = "2.9"
+tauri-plugin-notification = "2.8"
+tauri-plugin-single-instance = "2"
+tauri-plugin-updater = "2.14"
+tokio = { version = "1", features = ["macros", "rt", "sync", "time"] }
+url = "2"
+
+[dev-dependencies]
+minisign = "0.10"
+tauri = { version = "2.13", features = ["test"] }
+tempfile = "3"

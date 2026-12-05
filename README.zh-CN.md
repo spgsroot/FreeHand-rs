@@ -8,8 +8,7 @@
 <p align="center">
   <a href="https://microsoft.github.io/FreeHand/"><img alt="Project Page" src="https://img.shields.io/badge/project_page-FreeHand-FF8A2A?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="https://arxiv.org/abs/2612.02442"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-2612.02442-FF4A4A?style=for-the-badge&logo=arxiv&logoColor=white&labelColor=0B0B0C"></a>
-  <a href="https://pypi.org/project/freehand-ai/"><img alt="PyPI" src="https://img.shields.io/pypi/v/freehand-ai?style=for-the-badge&logo=pypi&logoColor=white&labelColor=0B0B0C&color=0E9FD8"></a>
-  <a href="pyproject.toml"><img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10+-D43DD0?style=for-the-badge&logo=python&logoColor=white&labelColor=0B0B0C"></a>
+  <a href="Cargo.toml"><img alt="Native Rust CLI" src="https://img.shields.io/badge/CLI-Rust-3A78FF?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3A78FF?style=for-the-badge&labelColor=0B0B0C"></a>
 </p>
 
@@ -43,30 +42,31 @@ Freehand 得分最高、成本最低，平均耗时也最短。
 
 ## 动态
 
-- **[2026.12]** 📄 发布 [Freehand 论文](https://arxiv.org/abs/2612.02442)，并在 [PyPI](https://pypi.org/project/freehand-ai/) 开源 `freehand-ai`。
+- **[2026.12]** 📄 发布 [Freehand 论文](https://arxiv.org/abs/2612.02442)，并开源 Freehand。
+- **[2026.12]** 🦀 终端 CLI、Web 界面和桌面应用已改用原生 Rust 内核。
 
 ## 安装
 
-支持平台：**macOS 和 Linux**。命令行和 Web 界面也可在 WSL2 的 Linux 环境中运行。
-**原生 Windows：coming soon（即将支持）。** 桌面构建面向 macOS（Apple Silicon 和 Intel）及 Linux（x64），
-构建说明见 [desktop/README.md](desktop/README.md)。
+支持平台：**macOS（Apple Silicon 与 Intel）和 Linux（x86_64 与 aarch64）**。命令行和 Web 界面也可在 WSL2 的
+Linux 环境中运行。**原生 Windows：coming soon（即将支持）。** 桌面构建面向 macOS（Apple Silicon 和 Intel）及
+Linux（x64），构建说明见 [crates/freehand-desktop/README.md](crates/freehand-desktop/README.md)。
 
-在 macOS 或 Linux 上安装：
+在 macOS 或 Linux 上，用公开安装器安装原生二进制（替换 `freehand` 前会校验归档的 SHA-256）：
 
 ```bash
 curl -LsSf https://raw.githubusercontent.com/microsoft/FreeHand/main/install.sh | sh
 ```
 
-也可以直接从 [PyPI](https://pypi.org/project/freehand-ai/) 安装（需 Python 3.10+）：
+安装器需要 POSIX shell、`mktemp`、`awk`、`tar`，以及 `curl` 或 `wget`；下载用 `sha256sum` 或 `shasum` 校验。它只写
+`${FREEHAND_BIN_DIR:-${XDG_BIN_HOME:-$HOME/.local/bin}}/freehand`，从不写入 `FREEHAND_HOME` 下。`FREEHAND_VERSION`
+固定发布标签，`FREEHAND_TARGET` 覆盖检测到的目标，`FREEHAND_ARCHIVE`/`FREEHAND_CHECKSUMS` 安装本地归档及其校验
+清单。发布矩阵构建 `aarch64-apple-darwin`、`x86_64-apple-darwin`、`x86_64-unknown-linux-gnu` 和
+`aarch64-unknown-linux-gnu`；Linux 归档需要 glibc。如果目标发布尚未包含对应归档，请按[开发](#开发)中的说明
+从源码构建。
 
-```bash
-pip install freehand-ai
-# 或：uv tool install freehand-ai
-```
-
-脚本会在缺少 [uv](https://docs.astral.sh/uv/) 时先安装它，再安装 Freehand 及其自带的 Python 3.12。已经装了 uv 的话，等价命令是
-`uv tool install --python 3.12 git+https://github.com/microsoft/FreeHand`。通过 uv tool 安装的版本可用 `freehand update` 升级。
-如果要参与开发，见[开发](#开发)。
+`freehand update` 会把已安装的原生二进制升级到最新已发布版本；它拒绝源码检出，也不会下载或执行发布脚本。二进制
+读写 `~/.freehand`（可用 `FREEHAND_HOME` 改变）下的配置目录：`config.json`、`auth.json`、会话、跟踪记录、
+workbench 草稿和项目工作区。切换前请备份。
 
 ## 快速开始
 
@@ -93,24 +93,29 @@ freehand web              # 在浏览器中打开同样的会话
 
 桌面应用是可选的：文件、改动、Git 和终端都在对话旁边，并且与终端版共用同一套会话和设置，在一边开始的会话可以在另一边继续。
 
-[GitHub Releases](https://github.com/microsoft/FreeHand/releases) 已提供未签名预览版安装包（macOS Apple Silicon
-`.dmg`/`.zip` 及 Linux `.AppImage`、`.deb` 与 `.rpm`）。由于正式的 Apple 签名公证安装包暂未发布，macOS 用户下载后请先将
-**Freehand.app** 拖入 **Applications**，首次打开前在终端执行一次以下命令解除隔离属性：
+应用是包住 `freehand web --background --json` 的 Tauri 2 窗口。安装包（macOS Apple Silicon 与 Intel `.dmg`；
+Linux x64 `.AppImage`、`.deb` 与 `.rpm`）由显式的桌面发布流程构建，并作为流程产物上传；只有附加到某个发布的产物才能从
+[GitHub Releases](https://github.com/microsoft/FreeHand/releases) 下载。本仓库尚未验证签名、公证和原生更新源，因此
+请把本地构建或未签名预览版当作手动安装。如果安装未签名的 macOS 预览版，请先将 **Freehand.app** 拖入
+**Applications**，首次打开前执行一次以下命令解除隔离属性：
 
 ```bash
 xattr -cr /Applications/Freehand.app
 ```
 
-也可以从源码构建（需要 Node 22.12 及以上，以及按[安装](#安装)装好的 `freehand`）：
+从源码构建原生应用（需要 Rust 1.98.1 及以上、Tauri CLI 2.13、
+[crates/freehand-desktop/README.md](crates/freehand-desktop/README.md) 中的平台依赖，以及按[安装](#安装)装好的
+`freehand`）：
 
 ```bash
-git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/desktop
-npm install
-npm run app        # 构建 desktop/dist/mac-arm64/Freehand.app；用 `npm start` 可以不构建直接运行
+cargo install tauri-cli --version 2.13.0
+git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/crates/freehand-desktop
+cargo run          # a development window; scripts/package.sh builds the installers
 ```
 
-在应用里登录，或使用 `freehand login`。更多说明见 [desktop/README.md](desktop/README.md)、
-[docs/web-ui.md](docs/web-ui.md) 和 [docs/workbench.md](docs/workbench.md)（英文）。
+在应用里登录，或使用 `freehand login`。更多说明见
+[crates/freehand-desktop/README.md](crates/freehand-desktop/README.md)、[docs/web-ui.md](docs/web-ui.md) 和
+[docs/workbench.md](docs/workbench.md)（英文）。
 
 ## 理念
 
@@ -197,12 +202,14 @@ Freehand 是一个以你的权限运行的本地工具。它没有沙箱，也�
 
 ```bash
 git clone https://github.com/microsoft/FreeHand.git && cd FreeHand
-uv sync --extra dev
-uv run pyflakes src tests
-uv run pytest -q
+cargo build --release --bin freehand
+cargo test
 ```
 
-代码结构和提交规范见 [CONTRIBUTING.md](CONTRIBUTING.md) 和 [AGENTS.md](AGENTS.md)。
+Rust 工作区就是产品本体：`src/runtime`、`src/storage`、`src/tui` 和 `src/web` 承载智能体循环、配置目录、终端和 Web
+界面；`crates/freehand-web` 渲染 WebAssembly 页面，`crates/freehand-desktop` 构建桌面外壳，
+`crates/freehand-harbor` 构建基准测试适配器；`tools/asset-generators` 离线重新生成模型和图标资源。代码结构和提交
+规范见 [CONTRIBUTING.md](CONTRIBUTING.md) 和 [AGENTS.md](AGENTS.md)。
 
 <!-- agentopt-series:start -->
 ## 🧭 AgentOpt 系列

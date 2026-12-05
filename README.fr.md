@@ -8,8 +8,7 @@
 <p align="center">
   <a href="https://microsoft.github.io/FreeHand/"><img alt="Project Page" src="https://img.shields.io/badge/project_page-FreeHand-FF8A2A?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="https://arxiv.org/abs/2612.02442"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-2612.02442-FF4A4A?style=for-the-badge&logo=arxiv&logoColor=white&labelColor=0B0B0C"></a>
-  <a href="https://pypi.org/project/freehand-ai/"><img alt="PyPI" src="https://img.shields.io/pypi/v/freehand-ai?style=for-the-badge&logo=pypi&logoColor=white&labelColor=0B0B0C&color=0E9FD8"></a>
-  <a href="pyproject.toml"><img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10+-D43DD0?style=for-the-badge&logo=python&logoColor=white&labelColor=0B0B0C"></a>
+  <a href="Cargo.toml"><img alt="Native Rust CLI" src="https://img.shields.io/badge/CLI-Rust-3A78FF?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3A78FF?style=for-the-badge&labelColor=0B0B0C"></a>
 </p>
 
@@ -47,31 +46,35 @@ modifications](CHANGELOG.md)
 
 ## Actualités
 
-- **[2026.12]** 📄 Publication de [l'article Freehand](https://arxiv.org/abs/2612.02442) et mise en open source de `freehand-ai` sur [PyPI](https://pypi.org/project/freehand-ai/).
+- **[2026.12]** 📄 Publication de [l'article Freehand](https://arxiv.org/abs/2612.02442) et ouverture du code de Freehand.
+- **[2026.12]** 🦀 La CLI de terminal, l'interface web et l'application de bureau utilisent désormais le cœur natif en Rust.
 
 ## Installation
 
-Plateformes prises en charge : **macOS et Linux**. La CLI et l'interface web fonctionnent aussi sous Linux dans WSL2.
-**Windows natif : bientôt disponible.** Les versions de bureau ciblent macOS (Apple Silicon et Intel) et Linux (x64) ;
-consultez [desktop/README.md](desktop/README.md) pour les détails de compilation.
+Plateformes prises en charge : **macOS (Apple Silicon et Intel) et Linux (x86_64 et aarch64)**. La CLI et
+l'interface web fonctionnent aussi sous Linux dans WSL2. **Windows natif : bientôt disponible.** Les versions de bureau
+ciblent macOS (Apple Silicon et Intel) et Linux (x64) ; consultez
+[crates/freehand-desktop/README.md](crates/freehand-desktop/README.md) pour les détails de compilation.
 
-Sur macOS ou Linux :
+Sous macOS ou Linux, installez le binaire natif avec l'installeur public (il vérifie le SHA-256 de l'archive avant de
+remplacer `freehand`) :
 
 ```bash
 curl -LsSf https://raw.githubusercontent.com/microsoft/FreeHand/main/install.sh | sh
 ```
 
-Ou installez depuis [PyPI](https://pypi.org/project/freehand-ai/) (Python 3.10+) :
+L'installeur exige un shell POSIX, `mktemp`, `awk`, `tar` et `curl` ou `wget` ; il vérifie le téléchargement avec `sha256sum` ou
+`shasum`. Il n'écrit que `${FREEHAND_BIN_DIR:-${XDG_BIN_HOME:-$HOME/.local/bin}}/freehand` et jamais sous
+`FREEHAND_HOME`. `FREEHAND_VERSION` fixe une étiquette de version, `FREEHAND_TARGET` remplace la cible détectée, et
+`FREEHAND_ARCHIVE`/`FREEHAND_CHECKSUMS` installent une archive locale et son manifeste. La matrice construit
+`aarch64-apple-darwin`, `x86_64-apple-darwin`, `x86_64-unknown-linux-gnu` et `aarch64-unknown-linux-gnu` ; les
+archives Linux exigent glibc. Si la version visée ne contient pas encore l'archive correspondante, compilez depuis
+les sources comme indiqué dans [Développement](#développement).
 
-```bash
-pip install freehand-ai
-# ou : uv tool install freehand-ai
-```
-
-Le script installe [uv](https://docs.astral.sh/uv/) s'il est absent, puis Freehand avec son propre Python 3.12. Si vous
-avez déjà uv, l'équivalent est `uv tool install --python 3.12 git+https://github.com/microsoft/FreeHand`.
-`freehand update` met à jour l'une ou l'autre installation. Pour travailler sur Freehand lui-même, consultez
-[Développement](#développement).
+`freehand update` met à jour un binaire natif installé depuis la dernière version publiée ; il refuse une copie des
+sources et ne télécharge ni n'exécute jamais un script de version. Le binaire lit et écrit le profil sous
+`~/.freehand` (`FREEHAND_HOME` le déplace) : `config.json`, `auth.json`, sessions, traces, brouillons du workbench et
+espaces de projet. Sauvegardez-le avant de changer.
 
 ## Démarrage rapide
 
@@ -100,26 +103,31 @@ Toutes les commandes, touches, commandes slash et paramètres sont décrits dans
 L'application de bureau est facultative : les fichiers, les modifications, Git et un terminal sont affichés à côté de
 la conversation, et elle partage ses sessions et ses paramètres avec le terminal.
 
-Des installeurs d'aperçu non signés (macOS Apple Silicon `.dmg`/`.zip` et Linux `.AppImage`, `.deb` et `.rpm`) sont
-disponibles sur [GitHub Releases](https://github.com/microsoft/FreeHand/releases). Les versions macOS signées et
-notariées n'étant pas encore publiées, glissez **Freehand.app** dans **Applications** puis supprimez une fois
-l'attribut de quarantaine avant le premier lancement :
+L'application est une fenêtre Tauri 2 autour de `freehand web --background --json`. Les installeurs (macOS Apple
+Silicon et Intel `.dmg` ; Linux x64 `.AppImage`, `.deb` et `.rpm`) sont construits par le workflow de version
+explicite du bureau et téléversés comme artefacts du workflow ; seuls les fichiers attachés à une version sont
+téléchargeables depuis [GitHub Releases](https://github.com/microsoft/FreeHand/releases). La signature, la
+notarisation et le canal natif de mises à jour ne sont pas vérifiés dans ce dépôt : considérez les compilations
+locales ou non signées comme des installations manuelles. Si vous installez un aperçu non signé sous macOS, glissez
+**Freehand.app** dans **Applications** puis supprimez une fois l'attribut de quarantaine :
 
 ```bash
 xattr -cr /Applications/Freehand.app
 ```
 
-Vous pouvez aussi la compiler à partir des sources (Node 22.12 ou version ultérieure, et `freehand`
-installé comme indiqué dans [Installation](#installation)) :
+Compilez l'application native depuis les sources (Rust 1.98.1 ou version ultérieure, la CLI Tauri 2.13, les
+prérequis de plateforme indiqués dans [crates/freehand-desktop/README.md](crates/freehand-desktop/README.md), et
+`freehand` installé comme indiqué dans [Installation](#installation)) :
 
 ```bash
-git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/desktop
-npm install
-npm run app        # builds desktop/dist/mac-arm64/Freehand.app; `npm start` runs it without building
+cargo install tauri-cli --version 2.13.0
+git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/crates/freehand-desktop
+cargo run          # a development window; scripts/package.sh builds the installers
 ```
 
 Connectez-vous depuis l'application ou avec `freehand login`. Pour en savoir plus, consultez
-[desktop/README.md](desktop/README.md), [docs/web-ui.md](docs/web-ui.md) et [docs/workbench.md](docs/workbench.md).
+[crates/freehand-desktop/README.md](crates/freehand-desktop/README.md), [docs/web-ui.md](docs/web-ui.md) et
+[docs/workbench.md](docs/workbench.md).
 
 ## L'idée
 
@@ -221,13 +229,15 @@ dans [docs/security.md](docs/security.md). Pour signaler une vulnérabilité, co
 
 ```bash
 git clone https://github.com/microsoft/FreeHand.git && cd FreeHand
-uv sync --extra dev
-uv run pyflakes src tests
-uv run pytest -q
+cargo build --release --bin freehand
+cargo test
 ```
 
-L'organisation du code et les règles à suivre pour une modification se trouvent dans [CONTRIBUTING.md](CONTRIBUTING.md)
-et [AGENTS.md](AGENTS.md).
+L'espace de travail Rust est le produit : `src/runtime`, `src/storage`, `src/tui` et `src/web` contiennent la boucle
+de l'agent, le profil, le terminal et les interfaces web ; `crates/freehand-web` rend la page WebAssembly,
+`crates/freehand-desktop` construit le bureau et `crates/freehand-harbor` l'adaptateur de benchmarks ;
+`tools/asset-generators` régénère hors ligne les ressources de modèles et d'icônes. L'organisation du code et les
+règles à suivre pour une modification se trouvent dans [CONTRIBUTING.md](CONTRIBUTING.md) et [AGENTS.md](AGENTS.md).
 
 <!-- agentopt-series:start -->
 ## 🧭 Série AgentOpt

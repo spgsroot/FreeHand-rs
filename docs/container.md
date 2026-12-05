@@ -16,15 +16,26 @@ the model writes into the folder is there when you open it on your machine (revi
 Save this as `Dockerfile` in an empty folder:
 
 ```dockerfile
-FROM python:3.12-slim
+FROM rust:1.98-bookworm AS build
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends git curl ca-certificates \
+ && apt-get install -y --no-install-recommends git ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 
-# Built from the source on GitHub; --build-arg FREEHAND_SPEC=<path or URL> picks another
-ARG FREEHAND_SPEC=git+https://github.com/microsoft/FreeHand
-RUN pip install --no-cache-dir "$FREEHAND_SPEC"
+# Built from the source on GitHub; --build-arg FREEHAND_REF=v0.1.2 pins a release.
+ARG FREEHAND_REF=main
+RUN git clone --depth 1 --branch "$FREEHAND_REF" https://github.com/microsoft/FreeHand /src
+WORKDIR /src
+RUN cargo build --release --locked --bin freehand
+
+FROM debian:bookworm-slim
+
+# The native binary is dynamically linked against glibc and OpenSSL.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends git ca-certificates libssl3 \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY --from=build /src/target/release/freehand /usr/local/bin/freehand
 
 # Freehand's own home (sign-in, sessions, settings) lives in a volume, not in your home directory.
 ENV FREEHAND_HOME=/freehand-home
@@ -33,8 +44,14 @@ WORKDIR /work
 ENTRYPOINT ["freehand"]
 ```
 
-Add what your projects need to build and test (`nodejs`, `build-essential`, ...) to the `apt-get install` line, so
-the model does not have to install it on every run.
+Add what your projects need to build and test (`nodejs`, `build-essential`, ...) to the runtime `apt-get install`
+line, so the model does not have to install it on every run.
+
+The Linux release matrix is glibc on x86_64 and aarch64; Alpine/musl images are not a target. The public installer
+is `install.sh` and needs a POSIX shell, `mktemp`, `awk`, `tar`, `curl` or `wget`, and `sha256sum` or `shasum`. The image above builds
+from source so it works before a matching release archive exists; if the release carries
+`freehand-<version>-<target>.tar.gz` and `SHA256SUMS-cli.txt`, the runtime stage can install the binary with
+`install.sh` instead. No model runtime is copied into the image.
 
 ```bash
 docker build -t freehand .
@@ -71,7 +88,9 @@ docker run --rm -it -v "$PWD":/work -v freehand-home:/freehand-home -e OPENAI_AP
 docker run --rm -v "$PWD":/work -v freehand-home:/freehand-home -e OPENAI_API_KEY freehand -p "fix the failing test"
 ```
 
-The sessions, the folder's trust answer and `/undo` snapshots stay in the `freehand-home` volume between runs.
+The sessions, the folder's trust answer and `/undo` snapshots stay in the `freehand-home` volume between runs. An
+existing `freehand-home` volume keeps the same profile layout, so it can be mounted as it is; back it up before
+switching images.
 
 - **File ownership (Linux).** The container runs as root, so files it creates in the project belong to root. Add
   `--user "$(id -u):$(id -g)" -e HOME=/tmp` to run as you, and use it on every run with that volume: a volume first

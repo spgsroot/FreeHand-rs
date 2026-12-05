@@ -12,9 +12,6 @@
 <link rel="stylesheet" href="/file-icons.css">
 </head>
 <body>
-<script src="/pen.js"></script>
-<script src="/splash.js"></script>
-<script src="/welcome-motion.js"></script>
 <div id="app">
   <aside id="side" aria-label="Sessions">
     <div class="drag"></div>
@@ -129,16 +126,13 @@
 <dialog id="dialog" tabindex="-1"></dialog>
 <div id="toasts" aria-live="polite"></div>
 <input id="file" type="file" multiple hidden>
-<script src="/file-icons.js"></script>
-<script src="/md.js"></script>
-<script src="/timeline.js"></script>
+<template id="page-scripts">
 <script src="/api/workbench/bootstrap.js"></script>
-<script src="/state.js"></script>
 <script src="/app.js"></script>
-<script src="/suggestions.js"></script>
-<script src="/i18n.js"></script>
 <script src="/workbench.js"></script>
-<script src="/terminal.js"></script>
 <script src="/panels.js"></script>
+<script src="/native.js"></script>
+</template>
+<script type="module" src="/wasm/loader.js"></script>
 </body>
 </html>

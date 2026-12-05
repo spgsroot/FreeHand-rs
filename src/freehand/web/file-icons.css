@@ -1,6 +1,6 @@
-/* Colours of the file-type icons in file-icons.js: Pierre's palette, from @pierre/trees 1.0.0
+/* File-type icon colours: Pierre's palette, from @pierre/trees 1.0.0
    (Apache License 2.0). Classes, not style attributes, because the page's Content-Security-Policy allows none.
-   Generated with the icons by scripts/file-icons.mjs. */
+   Generated with the icons by tools/asset-generators. */
 .fi-default { --fi-light: #84848a; --fi-dark: #adadb1; }
 .fi-astro { --fi-light: #a631be; --fi-dark: #d568ea; }
 .fi-babel { --fi-light: #d5a910; --fi-dark: #ffd452; }
