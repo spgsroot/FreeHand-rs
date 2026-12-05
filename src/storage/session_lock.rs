@@ -18,7 +18,14 @@ use std::path::{Path, PathBuf};
 
 /// An exclusive session lock, held until this value is dropped.
 pub struct SessionLock {
-    _file: File,
+    file: File,
+}
+
+impl Drop for SessionLock {
+    fn drop(&mut self) {
+        // A subprocess between fork and exec can still own a duplicate of this descriptor.
+        let _ = self.file.unlock();
+    }
 }
 
 impl fmt::Debug for SessionLock {
@@ -84,12 +91,12 @@ pub fn acquire(state_dir: &Path) -> Result<SessionLock, Error> {
             source,
         })?;
     match file.try_lock() {
-        Ok(()) => Ok(SessionLock { _file: file }),
+        Ok(()) => Ok(SessionLock { file }),
         Err(TryLockError::WouldBlock) => Err(Error::Busy),
         Err(TryLockError::Error(source)) if source.kind() == ErrorKind::Interrupted => {
             // The lock request was interrupted before it was granted; try once more.
             match file.try_lock() {
-                Ok(()) => Ok(SessionLock { _file: file }),
+                Ok(()) => Ok(SessionLock { file }),
                 Err(TryLockError::WouldBlock) => Err(Error::Busy),
                 Err(TryLockError::Error(source)) => Err(Error::Io { path, source }),
             }
@@ -139,8 +146,10 @@ mod tests {
             .unwrap();
         assert!(other.try_lock().is_err());
         assert!(held_by_another(&state).unwrap());
+        let inherited = held.file.try_clone().unwrap();
         drop(held);
         let free = acquire(&state).expect("free after release");
+        drop(inherited);
         assert!(other.try_lock().is_err());
         drop(free);
         other.try_lock().expect("free after release");
