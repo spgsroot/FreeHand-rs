@@ -246,9 +246,10 @@ fn a_saved_session_owns_a_real_terminal_over_the_legacy_wire() {
     assert_eq!(started["reset"], false);
     assert!(started["started"].is_number());
 
+    // Keep the output markers out of the command text that the PTY echoes before running it.
     let answer = served.post(
         "/api/workbench/terminal",
-        &json!({"session": "session-a", "action": "input", "id": id, "text": "printf 'wire-ready\\n'\r"}),
+        &json!({"session": "session-a", "action": "input", "id": id, "text": "printf 'wire-%s\\n' ready\r"}),
     );
     assert_eq!(answer.status, 200, "{}", answer.text());
     assert_eq!(answer.json(), json!({"ok": true}));
@@ -259,7 +260,7 @@ fn a_saved_session_owns_a_real_terminal_over_the_legacy_wire() {
 
     let answer = served.post(
         "/api/workbench/terminal",
-        &json!({"session": "session-a", "action": "input", "id": id, "text": "printf 'second-tail\\n'\r"}),
+        &json!({"session": "session-a", "action": "input", "id": id, "text": "printf 'second-%s\\n' tail\r"}),
     );
     assert_eq!(answer.status, 200);
     let end = Instant::now() + WAIT;
