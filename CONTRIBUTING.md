@@ -40,7 +40,8 @@ cargo test --workspace --locked
 All four must pass. Additional checks depend on what changed:
 
 - **Browser page or WebAssembly:** `sh scripts/web-wasm.sh --check` must match the committed module. After changing
-  `crates/freehand-web`, regenerate it with `sh scripts/web-wasm.sh` and commit `src/web/wasm/`.
+  `crates/freehand-web`, regenerate it with `wasm-pack` 0.15.0 by running `sh scripts/web-wasm.sh` and commit
+  `src/web/wasm/`. The script selects the crate's pinned Rust toolchain, independently of native builds.
 - **Native browser acceptance:** run the Chrome suite listed in [CI checks](docs/ci.md) with Chrome or Chromium
   installed; `FREEHAND_CHROME` names a non-standard executable.
 - **Desktop shell:** run `cargo fmt --all -- --check`, `cargo clippy --locked --all-targets -- -D warnings` and

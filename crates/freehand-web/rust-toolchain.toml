@@ -1,0 +1,5 @@
+# The embedded Wasm module is checked byte for byte; updating Rust also requires rebuilding it.
+[toolchain]
+channel = "1.98.1"
+profile = "minimal"
+targets = ["wasm32-unknown-unknown"]
