@@ -218,7 +218,7 @@ fn manifest_url(feed: &str) -> Result<(Url, String), Error> {
         || base.fragment().is_some()
         || !base
             .path()
-            .starts_with("/microsoft/FreeHand/releases/download/")
+            .starts_with("/spgsroot/FreeHand-rs/releases/download/")
     {
         return Err(Error::MissingMetadata);
     }
@@ -478,7 +478,8 @@ mod tests {
             format!("{RELEASES}/download/v0.2.0/../v0.1.0/"),
             "https://example.invalid/download/v0.2.0/".to_owned(),
             format!("{RELEASES}/download/v0.2.0/?x=1"),
-            "http://github.com/microsoft/FreeHand/releases/download/v0.2.0/".to_owned(),
+            "http://github.com/spgsroot/FreeHand-rs/releases/download/v0.2.0/".to_owned(),
+            "https://github.com/microsoft/FreeHand/releases/download/v0.2.0/".to_owned(),
         ] {
             assert!(manifest_url(&bad).is_err(), "{bad}");
         }

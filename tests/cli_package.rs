@@ -426,6 +426,32 @@ fn installer_selects_the_matching_archive_from_a_base_url() {
 }
 
 #[test]
+fn missing_release_manifest_points_to_source_installation_without_replacing_the_binary() {
+    let work = tempfile::tempdir().unwrap();
+    let installed = work.path().join("freehand");
+    fs::write(&installed, "existing installation").unwrap();
+    let output = sh(
+        "install.sh",
+        &[
+            "--base-url",
+            &format!("file://{}/missing-release", work.path().display()),
+            "--target",
+            TARGET,
+            "--bin-dir",
+            work.path().to_str().unwrap(),
+        ],
+        &[],
+    );
+    assert!(!output.status.success());
+    let message = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        message.contains("https://github.com/spgsroot/FreeHand-rs#install"),
+        "{message}"
+    );
+    assert_eq!(fs::read_to_string(installed).unwrap(), "existing installation");
+}
+
+#[test]
 fn local_archive_without_a_checksum_file_is_refused() {
     let work = tempfile::tempdir().unwrap();
     let bin = work.path().join("bin");

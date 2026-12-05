@@ -18,8 +18,8 @@
       "icons/icon.png",
       "icons/icon.icns"
     ],
-    "publisher": "Microsoft Corporation",
-    "homepage": "https://github.com/microsoft/FreeHand",
+    "publisher": "FreeHand-rs contributors",
+    "homepage": "https://github.com/spgsroot/FreeHand-rs",
     "resources": {
       "resources/freehand": "freehand"
     },

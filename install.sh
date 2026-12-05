@@ -1,7 +1,7 @@
 #!/bin/sh
 # Install the native Freehand CLI from a release archive, verifying its SHA-256 checksum before touching the binary.
 #
-#   curl -LsSf https://raw.githubusercontent.com/microsoft/FreeHand/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/spgsroot/FreeHand-rs/main/install.sh | sh
 #   FREEHAND_VERSION=0.1.2 sh install.sh
 #
 # This installer writes only ${FREEHAND_BIN_DIR:-${XDG_BIN_HOME:-$HOME/.local/bin}}/freehand.
@@ -92,13 +92,14 @@ fetch() {
 if [ -z "$archive" ]; then
     if [ -z "$base_url" ]; then
         if [ -n "$version" ]; then
-            base_url="https://github.com/microsoft/FreeHand/releases/download/v$version"
+            base_url="https://github.com/spgsroot/FreeHand-rs/releases/download/v$version"
         else
-            base_url="https://github.com/microsoft/FreeHand/releases/latest/download"
+            base_url="https://github.com/spgsroot/FreeHand-rs/releases/latest/download"
         fi
     fi
     manifest="$tmp/SHA256SUMS-cli.txt"
-    fetch "$base_url/SHA256SUMS-cli.txt" "$manifest"
+    fetch "$base_url/SHA256SUMS-cli.txt" "$manifest" || fail \
+        "no release checksum manifest; see https://github.com/spgsroot/FreeHand-rs#install for source installation"
     suffix="-$target.tar.gz"
     asset=$(awk -v suffix="$suffix" '
         index($2, "freehand-") == 1 &&

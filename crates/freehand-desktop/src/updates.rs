@@ -18,9 +18,9 @@ use serde_json::Value;
 use tokio::sync::{mpsc, watch};
 
 /// Where installers and release pages live.
-pub const RELEASES: &str = "https://github.com/microsoft/FreeHand/releases";
+pub const RELEASES: &str = "https://github.com/spgsroot/FreeHand-rs/releases";
 /// The unauthenticated GitHub API root for public release metadata.
-pub const API: &str = "https://api.github.com/repos/microsoft/FreeHand/releases";
+pub const API: &str = "https://api.github.com/repos/spgsroot/FreeHand-rs/releases";
 /// Release metadata must not hold the check open indefinitely.
 pub const FETCH_TIMEOUT: Duration = Duration::from_secs(20);
 /// Native macOS signature validation must finish before the local service is stopped.

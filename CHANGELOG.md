@@ -82,6 +82,7 @@ All notable changes to Freehand are recorded here. The format follows
 - Escape closes the browser's Find bar, drawers, and menus before stopping a running turn.
 - Finishing a turn releases its session lock even while a subprocess is starting.
 - Background Changes refreshes no longer prevent the model context drawer from opening.
+- The CLI installer and CLI and desktop update checks use the FreeHand-rs release feed, not the upstream feed.
 
 ### Removed
 - The Python application package and Electron desktop app are replaced by the native CLI and Tauri app.

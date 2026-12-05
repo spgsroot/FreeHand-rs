@@ -37,14 +37,15 @@ Each command builds `target/<triple>/release/freehand` unless `--binary` names a
 `SHA256SUMS-cli.txt` in the output directory. The version comes from `[workspace.package]` in `Cargo.toml`, so the
 archive name cannot drift from `freehand --version`.
 
-`install.sh` is the public installer and the only install path the documentation advertises. It requires a POSIX
-shell, `mktemp`, `awk`, `tar`, `curl` or `wget`, and `sha256sum` or `shasum`; Python and uv are not needed. It detects
-`uname -s`/`uname -m`, fetches `SHA256SUMS-cli.txt` and the matching archive, verifies the archive's SHA-256 **before
-extraction**, rejects absolute and parent-directory tar members, and stages the binary in the destination directory
-before a same-directory rename. Any checksum, download, extraction or write failure leaves the previous `freehand`
-executable in place. Set `FREEHAND_VERSION` to pin a release tag, `FREEHAND_TARGET` to override the detected triple,
-or `FREEHAND_ARCHIVE`/`FREEHAND_CHECKSUMS` for a local staged archive and manifest. The destination is
-`${FREEHAND_BIN_DIR:-${XDG_BIN_HOME:-$HOME/.local/bin}}`, and the installer never writes under `FREEHAND_HOME`.
+For regular installation, [build from the FreeHand-rs source](../README.md#install). Use `install.sh` for a
+[FreeHand-rs release](https://github.com/spgsroot/FreeHand-rs/releases) that carries `SHA256SUMS-cli.txt` and the
+matching archive, or to install a local archive with `--archive FILE --checksums FILE`.
+
+The installer needs a POSIX shell, `mktemp`, `awk`, `tar`, `curl` or `wget`, and `sha256sum` or `shasum`. It
+detects the platform, verifies the archive's SHA-256 before extraction, and replaces the binary atomically. A
+failure keeps the previous executable in place. `FREEHAND_VERSION=0.1.2` selects the `v0.1.2` release if it
+exists; `FREEHAND_TARGET` overrides platform detection. The destination is
+`${FREEHAND_BIN_DIR:-${XDG_BIN_HOME:-$HOME/.local/bin}}`; the installer never writes under `FREEHAND_HOME`.
 
 The native `freehand update` command resolves its own executable with `current_exe()`, passes that parent as
 `FREEHAND_BIN_DIR` to the copy of `install.sh` compiled into the binary, and reuses the same manifest, verification
@@ -143,9 +144,9 @@ checks.
 
 ## Desktop update acceptance
 
-The official feed is `microsoft/FreeHand` GitHub releases. Release discovery uses public metadata only and never
-needs the user's GitHub or model credentials. After selecting a newer version, the native updater is pinned to that
-release's metadata and assets.
+The update feed is [FreeHand-rs GitHub Releases](https://github.com/spgsroot/FreeHand-rs/releases), not the Python
+upstream's release feed. Discovery uses public metadata without GitHub or model credentials. After selecting a newer
+version, the native updater is pinned to that release's metadata and assets.
 
 Before advertising automatic updates, test two consecutive signed builds with the same Developer ID identity:
 
@@ -163,5 +164,5 @@ Before advertising automatic updates, test two consecutive signed builds with th
 5. For an unsigned preview, confirm the button opens the correct architecture's official installer instead of native
    installation. Clearly label the manual-install requirement in the release notes.
 
-The published 0.1.0/0.1.1 clients require a one-time manual installation of a release containing the newer updater.
-Repository code and offline tests cannot retroactively repair those binaries or prove a signed end-to-end upgrade.
+Users switching from an upstream installation should follow the [source installation](../README.md#install) once.
+Repository code and offline tests cannot verify an in-place upgrade of a previously distributed app.

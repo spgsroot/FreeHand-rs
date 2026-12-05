@@ -52,25 +52,20 @@ Codex、Claude Code、Gemini CLI、OpenCode、Pi、DeepSeek Harness と比較し
 macOS（Apple Silicon と Intel）と Linux（x64）です。ビルドの詳細は
 [crates/freehand-desktop/README.md](crates/freehand-desktop/README.md) を参照してください。
 
-macOS または Linux では、公開インストーラーでネイティブバイナリをインストールします（`freehand` を置き換える前に
-アーカイブの SHA-256 を検証します）：
+Rust 版のソースから CLI をインストールします。[ビルド要件](README.md#install)を参照してください。
 
 ```bash
-curl -LsSf https://raw.githubusercontent.com/microsoft/FreeHand/main/install.sh | sh
+git clone https://github.com/spgsroot/FreeHand-rs.git
+cd FreeHand-rs
+cargo install --locked --path . --bin freehand
+freehand --version
 ```
 
-インストーラーには POSIX シェル、`mktemp`、`awk`、`tar`、および `curl` または `wget` が必要です。ダウンロードは `sha256sum` または
-`shasum` で検証します。書き込むのは `${FREEHAND_BIN_DIR:-${XDG_BIN_HOME:-$HOME/.local/bin}}/freehand` だけで、
-`FREEHAND_HOME` の下には書き込みません。`FREEHAND_VERSION` でリリースタグを固定し、`FREEHAND_TARGET` で検出した
-ターゲットを上書きし、`FREEHAND_ARCHIVE`/`FREEHAND_CHECKSUMS` でローカルのアーカイブとマニフェストを指定できます。
-リリースマトリクスは `aarch64-apple-darwin`、`x86_64-apple-darwin`、`x86_64-unknown-linux-gnu`、
-`aarch64-unknown-linux-gnu` をビルドします。Linux のアーカイブには glibc が必要です。指定したリリースに
-対応するアーカイブがない場合は、[開発](#開発)の手順でソースからビルドしてください。
-
-`freehand update` はインストール済みのネイティブバイナリを最新の公開リリースへ更新します。ソースチェックアウトでは
-拒否され、リリースのスクリプトをダウンロードしたり実行したりしません。バイナリは `~/.freehand`
-（`FREEHAND_HOME` で変更）のプロフィールを読み書きします：`config.json`、`auth.json`、セッション、トレース、
-workbench の下書き、プロジェクトのワークスペース。切り替える前にバックアップしてください。
+Cargo の既定のインストール先は `~/.cargo/bin` です。既存のインストールより先に `PATH` で検索されるようにしてください。
+更新するには `git pull --ff-only` の後、`cargo install` を再実行します。
+`sh install.sh` には対象のアーカイブと `SHA256SUMS-cli.txt` を含む
+[ネイティブリリース](https://github.com/spgsroot/FreeHand-rs/releases) が必要です。
+切り替える前に `~/.freehand`（`FREEHAND_HOME`）をバックアップしてください。インストールはこのプロフィールを変更しません。
 
 ## クイックスタート
 
@@ -98,26 +93,16 @@ freehand web              # the same sessions in a browser window
 
 デスクトップアプリは必須ではありません。ファイル、変更内容、Git、ターミナルが会話の横に並び、セッションと設定はターミナル版と共有されるため、一方で始めたセッションをもう一方で続けられます。
 
-アプリは `freehand web --background --json` を包む Tauri 2 ウィンドウです。インストーラー（macOS Apple Silicon/Intel の
-`.dmg`、Linux x64 の `.AppImage`、`.deb`、`.rpm`）は明示的なデスクトップリリースワークフローがビルドし、
-ワークフローの成果物としてアップロードされます。GitHub Releases からダウンロードできるのは、リリースに添付された
-成果物だけです。署名、公証、ネイティブ更新フィードはこのリポジトリでは検証されていないため、ローカルビルドや未署名の
-プレビューは手動インストールとして扱ってください。未署名の macOS プレビューをインストールする場合は、
-**Freehand.app** を **Applications** にドラッグし、初回起動前に検疫属性を一度だけ解除してください：
+デスクトップ版は Tauri 2 を使います。[プラットフォーム要件](crates/freehand-desktop/README.md#platform-requirements)
+を満たしたうえで、同じチェックアウトから起動します。
 
 ```bash
-xattr -cr /Applications/Freehand.app
+cargo build --locked --bin freehand
+FREEHAND_BIN="$PWD/target/debug/freehand" cargo run --locked --manifest-path crates/freehand-desktop/Cargo.toml
 ```
 
-ネイティブアプリをソースからビルドするには（Rust 1.98.1 以降、Tauri CLI 2.13、
-[crates/freehand-desktop/README.md](crates/freehand-desktop/README.md) のプラットフォーム要件、
-[インストール](#インストール)で導入した `freehand` が必要です）：
-
-```bash
-cargo install tauri-cli --version 2.13.0
-git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/crates/freehand-desktop
-cargo run          # a development window; scripts/package.sh builds the installers
-```
+インストーラーの作成手順は[デスクトップガイド](crates/freehand-desktop/README.md)にあります。
+このフォークでは署名、公証、インストール済みアプリの更新は未検証です。
 
 サインインはアプリから行うか、`freehand login` を使用します。詳しくは
 [crates/freehand-desktop/README.md](crates/freehand-desktop/README.md)、[docs/web-ui.md](docs/web-ui.md)、
@@ -206,9 +191,9 @@ Freehand は、ユーザーの権限で動作するローカルツールです�
 ## 開発
 
 ```bash
-git clone https://github.com/microsoft/FreeHand.git && cd FreeHand
-cargo build --release --bin freehand
-cargo test
+git clone https://github.com/spgsroot/FreeHand-rs.git && cd FreeHand-rs
+cargo build --release --locked --bin freehand
+cargo test --locked --workspace
 ```
 
 Rust ワークスペースが製品本体です。`src/runtime`、`src/storage`、`src/tui`、`src/web` がエージェントループ、

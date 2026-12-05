@@ -29,9 +29,9 @@ freehand stats            # token use from Freehand, Codex and Claude Code local
 freehand update           # upgrade an installed native binary from the latest published release
 ```
 
-`freehand update` upgrades an installed native binary from the latest published release; a source checkout updates
-with `git pull`. The public installer writes only the binary in its bin directory and never writes under
-`~/.freehand`.
+Use `freehand update` for binaries installed from a published
+[FreeHand-rs release](https://github.com/spgsroot/FreeHand-rs/releases). For a source installation, pull the checkout
+and rerun [`cargo install`](../README.md#install). Neither procedure writes to the `FREEHAND_HOME` profile.
 
 Without a ChatGPT sign-in, the OpenAI API key is used: `OPENAI_API_KEY`, or the one saved with
 `freehand login openai`. With nothing to sign in with, an interactive session opens on the choices (continue with

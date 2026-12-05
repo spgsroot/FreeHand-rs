@@ -16,15 +16,15 @@ the model writes into the folder is there when you open it on your machine (revi
 Save this as `Dockerfile` in an empty folder:
 
 ```dockerfile
-FROM rust:1.98-bookworm AS build
+FROM rust:1.98.1-slim-bookworm AS build
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends git ca-certificates \
+ && apt-get install -y --no-install-recommends git ca-certificates pkg-config libssl-dev \
  && rm -rf /var/lib/apt/lists/*
 
-# Built from the source on GitHub; --build-arg FREEHAND_REF=v0.1.2 pins a release.
+# FREEHAND_REF can be a branch or tag in the Rust fork.
 ARG FREEHAND_REF=main
-RUN git clone --depth 1 --branch "$FREEHAND_REF" https://github.com/microsoft/FreeHand /src
+RUN git clone --depth 1 --branch "$FREEHAND_REF" https://github.com/spgsroot/FreeHand-rs.git /src
 WORKDIR /src
 RUN cargo build --release --locked --bin freehand
 
@@ -47,11 +47,9 @@ ENTRYPOINT ["freehand"]
 Add what your projects need to build and test (`nodejs`, `build-essential`, ...) to the runtime `apt-get install`
 line, so the model does not have to install it on every run.
 
-The Linux release matrix is glibc on x86_64 and aarch64; Alpine/musl images are not a target. The public installer
-is `install.sh` and needs a POSIX shell, `mktemp`, `awk`, `tar`, `curl` or `wget`, and `sha256sum` or `shasum`. The image above builds
-from source so it works before a matching release archive exists; if the release carries
-`freehand-<version>-<target>.tar.gz` and `SHA256SUMS-cli.txt`, the runtime stage can install the binary with
-`install.sh` instead. No model runtime is copied into the image.
+The Linux release matrix uses glibc on x86_64 and aarch64; Alpine/musl images are not a target. This image builds
+from the Rust source and does not need a published binary. To use a published native archive instead, follow
+the [installer requirements](releasing.md#native-cli-artifacts). Neither stage needs Python or Node.js.
 
 ```bash
 docker build -t freehand .

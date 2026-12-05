@@ -51,22 +51,19 @@ Freehand 得分最高、成本最低，平均耗时也最短。
 Linux 环境中运行。**原生 Windows：coming soon（即将支持）。** 桌面构建面向 macOS（Apple Silicon 和 Intel）及
 Linux（x64），构建说明见 [crates/freehand-desktop/README.md](crates/freehand-desktop/README.md)。
 
-在 macOS 或 Linux 上，用公开安装器安装原生二进制（替换 `freehand` 前会校验归档的 SHA-256）：
+从 Rust 分支源码安装 CLI。请先满足[构建要求](README.md#install)。
 
 ```bash
-curl -LsSf https://raw.githubusercontent.com/microsoft/FreeHand/main/install.sh | sh
+git clone https://github.com/spgsroot/FreeHand-rs.git
+cd FreeHand-rs
+cargo install --locked --path . --bin freehand
+freehand --version
 ```
 
-安装器需要 POSIX shell、`mktemp`、`awk`、`tar`，以及 `curl` 或 `wget`；下载用 `sha256sum` 或 `shasum` 校验。它只写
-`${FREEHAND_BIN_DIR:-${XDG_BIN_HOME:-$HOME/.local/bin}}/freehand`，从不写入 `FREEHAND_HOME` 下。`FREEHAND_VERSION`
-固定发布标签，`FREEHAND_TARGET` 覆盖检测到的目标，`FREEHAND_ARCHIVE`/`FREEHAND_CHECKSUMS` 安装本地归档及其校验
-清单。发布矩阵构建 `aarch64-apple-darwin`、`x86_64-apple-darwin`、`x86_64-unknown-linux-gnu` 和
-`aarch64-unknown-linux-gnu`；Linux 归档需要 glibc。如果目标发布尚未包含对应归档，请按[开发](#开发)中的说明
-从源码构建。
-
-`freehand update` 会把已安装的原生二进制升级到最新已发布版本；它拒绝源码检出，也不会下载或执行发布脚本。二进制
-读写 `~/.freehand`（可用 `FREEHAND_HOME` 改变）下的配置目录：`config.json`、`auth.json`、会话、跟踪记录、
-workbench 草稿和项目工作区。切换前请备份。
+Cargo 默认安装到 `~/.cargo/bin`；请在 `PATH` 中把它放到旧安装目录之前。更新时执行 `git pull --ff-only`，
+然后再次运行 `cargo install`。`sh install.sh` 需要包含相应平台归档和 `SHA256SUMS-cli.txt` 的
+[原生版本](https://github.com/spgsroot/FreeHand-rs/releases)。切换前请备份 `~/.freehand`（`FREEHAND_HOME`）；
+安装不会修改配置目录。
 
 ## 快速开始
 
@@ -93,25 +90,14 @@ freehand web              # 在浏览器中打开同样的会话
 
 桌面应用是可选的：文件、改动、Git 和终端都在对话旁边，并且与终端版共用同一套会话和设置，在一边开始的会话可以在另一边继续。
 
-应用是包住 `freehand web --background --json` 的 Tauri 2 窗口。安装包（macOS Apple Silicon 与 Intel `.dmg`；
-Linux x64 `.AppImage`、`.deb` 与 `.rpm`）由显式的桌面发布流程构建，并作为流程产物上传；只有附加到某个发布的产物才能从
-[GitHub Releases](https://github.com/microsoft/FreeHand/releases) 下载。本仓库尚未验证签名、公证和原生更新源，因此
-请把本地构建或未签名预览版当作手动安装。如果安装未签名的 macOS 预览版，请先将 **Freehand.app** 拖入
-**Applications**，首次打开前执行一次以下命令解除隔离属性：
+桌面应用使用 Tauri 2。安装[平台依赖](crates/freehand-desktop/README.md#platform-requirements)后，从同一份源码运行：
 
 ```bash
-xattr -cr /Applications/Freehand.app
+cargo build --locked --bin freehand
+FREEHAND_BIN="$PWD/target/debug/freehand" cargo run --locked --manifest-path crates/freehand-desktop/Cargo.toml
 ```
 
-从源码构建原生应用（需要 Rust 1.98.1 及以上、Tauri CLI 2.13、
-[crates/freehand-desktop/README.md](crates/freehand-desktop/README.md) 中的平台依赖，以及按[安装](#安装)装好的
-`freehand`）：
-
-```bash
-cargo install tauri-cli --version 2.13.0
-git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/crates/freehand-desktop
-cargo run          # a development window; scripts/package.sh builds the installers
-```
+如需构建安装包，请参阅[桌面指南](crates/freehand-desktop/README.md)。此分支的签名、公证和原地更新尚未验证。
 
 在应用里登录，或使用 `freehand login`。更多说明见
 [crates/freehand-desktop/README.md](crates/freehand-desktop/README.md)、[docs/web-ui.md](docs/web-ui.md) 和
@@ -201,9 +187,9 @@ Freehand 是一个以你的权限运行的本地工具。它没有沙箱，也�
 ## 开发
 
 ```bash
-git clone https://github.com/microsoft/FreeHand.git && cd FreeHand
-cargo build --release --bin freehand
-cargo test
+git clone https://github.com/spgsroot/FreeHand-rs.git && cd FreeHand-rs
+cargo build --release --locked --bin freehand
+cargo test --locked --workspace
 ```
 
 Rust 工作区就是产品本体：`src/runtime`、`src/storage`、`src/tui` 和 `src/web` 承载智能体循环、配置目录、终端和 Web

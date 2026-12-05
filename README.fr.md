@@ -56,25 +56,20 @@ l'interface web fonctionnent aussi sous Linux dans WSL2. **Windows natif : bient
 ciblent macOS (Apple Silicon et Intel) et Linux (x64) ; consultez
 [crates/freehand-desktop/README.md](crates/freehand-desktop/README.md) pour les détails de compilation.
 
-Sous macOS ou Linux, installez le binaire natif avec l'installeur public (il vérifie le SHA-256 de l'archive avant de
-remplacer `freehand`) :
+Installez la CLI depuis le code source du fork Rust. Consultez les [prérequis de compilation](README.md#install).
 
 ```bash
-curl -LsSf https://raw.githubusercontent.com/microsoft/FreeHand/main/install.sh | sh
+git clone https://github.com/spgsroot/FreeHand-rs.git
+cd FreeHand-rs
+cargo install --locked --path . --bin freehand
+freehand --version
 ```
 
-L'installeur exige un shell POSIX, `mktemp`, `awk`, `tar` et `curl` ou `wget` ; il vérifie le téléchargement avec `sha256sum` ou
-`shasum`. Il n'écrit que `${FREEHAND_BIN_DIR:-${XDG_BIN_HOME:-$HOME/.local/bin}}/freehand` et jamais sous
-`FREEHAND_HOME`. `FREEHAND_VERSION` fixe une étiquette de version, `FREEHAND_TARGET` remplace la cible détectée, et
-`FREEHAND_ARCHIVE`/`FREEHAND_CHECKSUMS` installent une archive locale et son manifeste. La matrice construit
-`aarch64-apple-darwin`, `x86_64-apple-darwin`, `x86_64-unknown-linux-gnu` et `aarch64-unknown-linux-gnu` ; les
-archives Linux exigent glibc. Si la version visée ne contient pas encore l'archive correspondante, compilez depuis
-les sources comme indiqué dans [Développement](#développement).
-
-`freehand update` met à jour un binaire natif installé depuis la dernière version publiée ; il refuse une copie des
-sources et ne télécharge ni n'exécute jamais un script de version. Le binaire lit et écrit le profil sous
-`~/.freehand` (`FREEHAND_HOME` le déplace) : `config.json`, `auth.json`, sessions, traces, brouillons du workbench et
-espaces de projet. Sauvegardez-le avant de changer.
+Cargo installe dans `~/.cargo/bin` par défaut. Placez ce dossier dans le `PATH` avant toute installation précédente.
+Pour mettre à jour depuis les sources, lancez `git pull --ff-only` puis relancez `cargo install`.
+`sh install.sh` requiert une [version native publiée](https://github.com/spgsroot/FreeHand-rs/releases) avec
+l'archive de votre plateforme et `SHA256SUMS-cli.txt`. Sauvegardez `~/.freehand` (`FREEHAND_HOME`) avant de changer
+de version ; l'installation ne modifie pas le profil.
 
 ## Démarrage rapide
 
@@ -103,27 +98,16 @@ Toutes les commandes, touches, commandes slash et paramètres sont décrits dans
 L'application de bureau est facultative : les fichiers, les modifications, Git et un terminal sont affichés à côté de
 la conversation, et elle partage ses sessions et ses paramètres avec le terminal.
 
-L'application est une fenêtre Tauri 2 autour de `freehand web --background --json`. Les installeurs (macOS Apple
-Silicon et Intel `.dmg` ; Linux x64 `.AppImage`, `.deb` et `.rpm`) sont construits par le workflow de version
-explicite du bureau et téléversés comme artefacts du workflow ; seuls les fichiers attachés à une version sont
-téléchargeables depuis [GitHub Releases](https://github.com/microsoft/FreeHand/releases). La signature, la
-notarisation et le canal natif de mises à jour ne sont pas vérifiés dans ce dépôt : considérez les compilations
-locales ou non signées comme des installations manuelles. Si vous installez un aperçu non signé sous macOS, glissez
-**Freehand.app** dans **Applications** puis supprimez une fois l'attribut de quarantaine :
+L'application de bureau utilise Tauri 2. Installez les
+[prérequis de la plateforme](crates/freehand-desktop/README.md#platform-requirements) et lancez depuis les mêmes sources :
 
 ```bash
-xattr -cr /Applications/Freehand.app
+cargo build --locked --bin freehand
+FREEHAND_BIN="$PWD/target/debug/freehand" cargo run --locked --manifest-path crates/freehand-desktop/Cargo.toml
 ```
 
-Compilez l'application native depuis les sources (Rust 1.98.1 ou version ultérieure, la CLI Tauri 2.13, les
-prérequis de plateforme indiqués dans [crates/freehand-desktop/README.md](crates/freehand-desktop/README.md), et
-`freehand` installé comme indiqué dans [Installation](#installation)) :
-
-```bash
-cargo install tauri-cli --version 2.13.0
-git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/crates/freehand-desktop
-cargo run          # a development window; scripts/package.sh builds the installers
-```
+Pour produire des installeurs, consultez le [guide du bureau](crates/freehand-desktop/README.md).
+La signature, la notarisation et la mise à jour sur place n'ont pas été vérifiées sur ce fork.
 
 Connectez-vous depuis l'application ou avec `freehand login`. Pour en savoir plus, consultez
 [crates/freehand-desktop/README.md](crates/freehand-desktop/README.md), [docs/web-ui.md](docs/web-ui.md) et
@@ -228,9 +212,9 @@ dans [docs/security.md](docs/security.md). Pour signaler une vulnérabilité, co
 ## Développement
 
 ```bash
-git clone https://github.com/microsoft/FreeHand.git && cd FreeHand
-cargo build --release --bin freehand
-cargo test
+git clone https://github.com/spgsroot/FreeHand-rs.git && cd FreeHand-rs
+cargo build --release --locked --bin freehand
+cargo test --locked --workspace
 ```
 
 L'espace de travail Rust est le produit : `src/runtime`, `src/storage`, `src/tui` et `src/web` contiennent la boucle

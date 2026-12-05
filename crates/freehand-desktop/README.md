@@ -12,11 +12,15 @@ running turns running, and the next start reuses them through the CLI's own `$FR
 
 ## Build and test
 
-```sh
-cd crates/freehand-desktop
-cargo test                 # unit tests plus the synthetic CLI/daemon fixture
-cargo run                  # a development window; uses this checkout's target/debug/freehand
-sh scripts/package.sh      # release binary, root freehand CLI staged, Tauri installers
+```bash
+# From the repository root, after installing the platform prerequisites below:
+cargo build --locked --bin freehand
+FREEHAND_BIN="$PWD/target/debug/freehand" cargo run --locked --manifest-path crates/freehand-desktop/Cargo.toml
+cargo test --locked --manifest-path crates/freehand-desktop/Cargo.toml
+
+# Only needed to produce distribution installers:
+cargo install tauri-cli --version 2.13.0 --locked
+sh crates/freehand-desktop/scripts/package.sh
 ```
 
 The crate is its own Cargo workspace (`[workspace]` in its manifest), so the CLI workspace does not
@@ -87,10 +91,10 @@ navigates back to the same session hash. Concurrent restart requests join the on
 
 - **macOS**: Xcode command-line tools; native smoke needs a logged-in GUI session (it starts a real
   window, hidden). Tauri 2.13 supports macOS 10.15+; the runner used here was macOS 27 arm64.
-- **Linux x64** (development only; the Electron release matrix is unchanged): Rust 1.98.1+, plus
+- **Linux x64**: Rust 1.98.1 or later and the Tauri build dependencies
   `libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev
   build-essential pkg-config` (Ubuntu 24.04 names). Tauri's own Linux prerequisites apply.
-- Windows is not a target of this workstream.
+- Native Windows is not supported.
 
 ## Updates, packaging and the CLI
 
@@ -98,6 +102,9 @@ navigates back to the same session hash. Concurrent restart requests join the on
 selection, the manual installer link for unsigned macOS and non-AppImage Linux builds, draft
 saving, the busy guard and service recovery. `src/update_host.rs` supplies its Tauri dialogs,
 browser opener, loopback service calls and draft flush.
+
+Installers and update metadata come from [FreeHand-rs Releases](https://github.com/spgsroot/FreeHand-rs/releases),
+not the upstream Electron releases.
 
 A signed macOS build and a Linux AppImage use `tauri-plugin-updater` when the build embeds a
 minisign public key in `FREEHAND_UPDATER_PUBKEY`. The engine fetches `latest.json` from the pinned

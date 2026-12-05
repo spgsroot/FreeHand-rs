@@ -22,6 +22,10 @@
 
 **An agent harness that leaves the decisions to the model.**
 
+This is the native Rust fork of [Microsoft Research's Freehand](https://github.com/microsoft/FreeHand).
+The paper and benchmark figures below describe the upstream project. See the
+[migration results](docs/rust-migration-acceptance.md) for the Rust and Python comparison.
+
 Freehand gives a frontier model a runtime description of about 200 words, one `bash` tool, and control over its own
 context. Against Codex, Claude Code, Gemini CLI, OpenCode, Pi and DeepSeek Harness, on five benchmarks with three model
 families, it scored highest and cost least in every setting we ran, and it was fastest on average.
@@ -52,25 +56,27 @@ interface also run in Linux under WSL2. **Native Windows: coming soon.** Desktop
 and Intel) and Linux (x64); see [crates/freehand-desktop/README.md](crates/freehand-desktop/README.md) for build
 details.
 
-On macOS or Linux, install the native binary with the public installer (it verifies the archive's SHA-256 before
-replacing `freehand`):
+Install the CLI and web interface from this checkout. You'll need Git, Rust 1.98.1 or later, and a native linker.
+On macOS, install the Xcode Command Line Tools (`xcode-select --install`) if needed. On Debian or Ubuntu, install
+`build-essential`, `pkg-config`, `libssl-dev`, and `ca-certificates`. Python, Node.js, and a Wasm toolchain are not
+required for the CLI or web UI; the browser assets are checked in.
 
 ```bash
-curl -LsSf https://raw.githubusercontent.com/microsoft/FreeHand/main/install.sh | sh
+git clone https://github.com/spgsroot/FreeHand-rs.git
+cd FreeHand-rs
+cargo install --locked --path . --bin freehand
+freehand --version
 ```
 
-The installer needs a POSIX shell, `mktemp`, `awk`, `tar`, and `curl` or `wget`; it verifies the download with
-`sha256sum` or `shasum`. It writes only
-`${FREEHAND_BIN_DIR:-${XDG_BIN_HOME:-$HOME/.local/bin}}/freehand` and never writes under `FREEHAND_HOME`. `FREEHAND_VERSION` pins a release tag, `FREEHAND_TARGET` overrides the detected target, and
-`FREEHAND_ARCHIVE`/`FREEHAND_CHECKSUMS` install a local archive and checksum manifest. The release matrix builds
-`aarch64-apple-darwin`, `x86_64-apple-darwin`, `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu`; Linux
-archives need glibc. If the release you point at does not carry the matching archive yet, build from source as shown
-in [Development](#development).
+Cargo installs to `~/.cargo/bin` by default. Put that directory before any older Freehand installation on `PATH`
+and use `command -v freehand` to check which executable runs. To update a source install, pull the checkout with
+`git pull --ff-only` and repeat `cargo install`. Both builds use `~/.freehand` (`FREEHAND_HOME` overrides it).
+Back up the profile before switching; the installation itself does not migrate or overwrite it.
 
-`freehand update` upgrades an installed native binary from the latest published release; it refuses a source checkout
-and never downloads or executes a release script. The binary reads and writes the profile under `~/.freehand`
-(`FREEHAND_HOME` overrides it): `config.json`, `auth.json`, sessions, traces, workbench drafts and project
-workspaces. Back the profile up before switching.
+For a [published native release](https://github.com/spgsroot/FreeHand-rs/releases) with `SHA256SUMS-cli.txt` and
+the matching platform archive, use `sh install.sh` from this checkout. It checks the SHA-256 before replacing the
+binary; see [installer options and release updates](docs/releasing.md#native-cli-artifacts). No matching release
+archive is required for the source install above.
 
 ## Quick start
 
@@ -99,25 +105,19 @@ Every command, key, slash command and setting is in [docs/usage.md](docs/usage.m
 The desktop app is optional. It puts files, changes, Git and a terminal next to the conversation, and shares its
 sessions and settings with the terminal, so a session started in one continues in the other.
 
-The app is a Tauri 2 window around `freehand web --background --json`. Installers (macOS Apple Silicon and Intel
-`.dmg`; Linux x64 `.AppImage`, `.deb` and `.rpm`) are built by the explicit desktop release workflow; publishing is
-a manual draft step and only assets attached to a release are downloadable from
-[GitHub Releases](https://github.com/microsoft/FreeHand/releases). Signing, notarization and the public updater feed
-are not verified in this repository, so treat locally built or unsigned previews as manual installs. If you install
-an unsigned macOS preview, drag **Freehand.app** into **Applications** and clear the quarantine attribute once:
+The Tauri 2 app runs `freehand web --background --json`. After installing the platform prerequisites in
+[the desktop README](crates/freehand-desktop/README.md#platform-requirements), run it from the same checkout:
 
 ```bash
-xattr -cr /Applications/Freehand.app
+cargo build --locked --bin freehand
+FREEHAND_BIN="$PWD/target/debug/freehand" cargo run --locked --manifest-path crates/freehand-desktop/Cargo.toml
 ```
 
-Build the native app from source (Rust 1.98.1 or later, the Tauri CLI 2.13, the platform prerequisites in
-[crates/freehand-desktop/README.md](crates/freehand-desktop/README.md), and `freehand` from [Install](#install)):
-
-```bash
-cargo install tauri-cli --version 2.13.0
-git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/crates/freehand-desktop
-cargo run          # a development window; scripts/package.sh builds the installers
-```
+Building a distribution installer additionally needs Tauri CLI 2.13 or later; see the
+[desktop packaging guide](crates/freehand-desktop/README.md#updates-packaging-and-the-cli).
+Only assets attached to a release are downloadable from
+[GitHub Releases](https://github.com/spgsroot/FreeHand-rs/releases).
+Signed installers, notarization, and in-place updates have not been verified for this fork.
 
 Sign in from the app, or with `freehand login`. More in
 [crates/freehand-desktop/README.md](crates/freehand-desktop/README.md), [docs/web-ui.md](docs/web-ui.md) and
@@ -216,9 +216,9 @@ report a vulnerability, see [SECURITY.md](SECURITY.md).
 ## Development
 
 ```bash
-git clone https://github.com/microsoft/FreeHand.git && cd FreeHand
-cargo build --release --bin freehand
-cargo test
+git clone https://github.com/spgsroot/FreeHand-rs.git && cd FreeHand-rs
+cargo build --release --locked --bin freehand
+cargo test --locked --workspace
 ```
 
 The Rust workspace is the product: `src/runtime`, `src/storage`, `src/tui` and `src/web` hold the agent loop,

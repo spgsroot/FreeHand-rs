@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 root=$(cd ../.. && pwd)
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-1}"
 
-cargo build --manifest-path "$root/Cargo.toml" --release --bin freehand
+cargo build --locked --manifest-path "$root/Cargo.toml" --release --bin freehand
 home=$(mktemp -d)
 FREEHAND_HOME="$home" "$root/target/release/freehand" --version
 rm -rf "$home"

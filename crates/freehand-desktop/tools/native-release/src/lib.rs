@@ -12,8 +12,8 @@ use semver::Version;
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
-pub const RELEASES: &str = "https://github.com/microsoft/FreeHand/releases/download";
-pub const REPO: &str = "microsoft/FreeHand";
+pub const RELEASES: &str = "https://github.com/spgsroot/FreeHand-rs/releases/download";
+pub const REPO: &str = "spgsroot/FreeHand-rs";
 pub const CHECKSUMS: &str = "SHA256SUMS-native.txt";
 pub const CLI_CHECKSUMS: &str = "SHA256SUMS-cli.txt";
 pub const MANIFEST: &str = "latest.json";

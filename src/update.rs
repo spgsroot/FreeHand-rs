@@ -19,7 +19,7 @@ use std::time::Duration;
 use semver::Version;
 use serde::Deserialize;
 
-const API: &str = "https://api.github.com/repos/microsoft/FreeHand/releases?per_page=100";
+const API: &str = "https://api.github.com/repos/spgsroot/FreeHand-rs/releases?per_page=100";
 const INSTALLER: &str = include_str!("../install.sh");
 const FETCH_TIMEOUT: Duration = Duration::from_secs(20);
 const USER_AGENT: &str = concat!("Freehand/", env!("CARGO_PKG_VERSION"));

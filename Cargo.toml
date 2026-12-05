@@ -13,7 +13,7 @@ version.workspace = true
 edition.workspace = true
 description = "An agent harness that leaves the decisions to the model."
 license.workspace = true
-repository = "https://github.com/microsoft/FreeHand"
+repository = "https://github.com/spgsroot/FreeHand-rs"
 publish = false
 default-run = "freehand"
 

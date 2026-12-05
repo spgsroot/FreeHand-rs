@@ -167,6 +167,6 @@ jobs:
             --channel "$RELEASE_CHANNEL" \
             --mac-signed "$MAC_SIGNED" \
             --commit "$GITHUB_SHA" \
-            --repo microsoft/FreeHand \
+            --repo spgsroot/FreeHand-rs \
             --pubkey "$FREEHAND_UPDATER_PUBKEY" \
             --cli true
