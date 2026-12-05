@@ -20,13 +20,25 @@ CARGO_HOME=$(cd "${CARGO_HOME:-$HOME/.cargo}" && pwd -P)
 CARGO_ENCODED_RUSTFLAGS=$(printf '%s\037%s' \
   "--remap-path-prefix=$CARGO_HOME=/cargo" "--remap-path-prefix=$(pwd -P)=/freehand")
 export CARGO_HOME CARGO_ENCODED_RUSTFLAGS
-(cd crates/freehand-web && wasm-pack build --target web --release --out-dir "$output" --locked)
+(
+  cd crates/freehand-web
+  rustc --version
+  wasm-pack build --target web --release --out-dir "$output" --locked
+)
+stale=false
 for file in freehand_web.js freehand_web_bg.wasm; do
   if "$check"; then
     cmp -s "$output/$file" "src/web/wasm/$file" || {
-      printf '%s is stale; run sh scripts/web-wasm.sh\n' "$file" >&2; exit 1
+      printf '%s is stale; run sh scripts/web-wasm.sh\n' "$file" >&2
+      if [ "$file" = freehand_web.js ]; then
+        diff -u "src/web/wasm/$file" "$output/$file" | head -n 100
+      fi
+      stale=true
     }
   else
     cp "$output/$file" "src/web/wasm/$file"
   fi
 done
+if "$stale"; then
+  exit 1
+fi
