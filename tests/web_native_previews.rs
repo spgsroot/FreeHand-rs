@@ -398,8 +398,30 @@ return !box.querySelector('input[name=\"revert-files\"]').disabled \
         "rewind did not put the file back as it was before the second message"
     );
 
-    // The context view is the same drawer, drawn with the Rust summary and its copy action.
-    page.eval("showContext()").expect("open the context view");
+    // A background changes refresh must not cancel the context drawer the user requested.
+    page.eval("showChanges()").expect("open changes again");
+    page.eval(
+        r#"(() => {
+const fetch = window.fetch;
+const gate = new Promise((resolve) => { window.releaseContext = resolve; });
+window.fetch = (url, opts) => {
+    const response = fetch(url, opts);
+    if (!String(url).endsWith('/context')) return response;
+    window.fetch = fetch;
+    window.contextRequested = true;
+    return response.then((value) => gate.then(() => value));
+};
+window.pendingContext = showContext();
+return true;
+})()"#,
+    )
+    .expect("open the context view with a delayed response");
+    page.wait_for("window.contextRequested === true", WAIT)
+        .expect("the context request is in flight");
+    page.eval("showChanges(null, null, true)")
+        .expect("a background changes refresh");
+    page.eval("window.releaseContext(); window.pendingContext")
+        .expect("release the context response");
     page.wait_for(
         "Boolean(document.querySelector('#drawer-body .strip i')) \
          && Boolean(document.querySelector('#drawer-body table.items tr'))",

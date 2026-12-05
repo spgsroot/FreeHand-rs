@@ -32,6 +32,7 @@ thread_local! {
 
 struct Changes {
     request: u64,
+    diff_request: u64,
     split: Option<bool>,
     wrap: Option<bool>,
     diff_key: String,
@@ -44,6 +45,7 @@ impl Changes {
     const fn new() -> Self {
         Self {
             request: 0,
+            diff_request: 0,
             split: None,
             wrap: None,
             diff_key: String::new(),
@@ -182,6 +184,9 @@ async fn show_changes_body(
         page::toast("no session yet");
         return Ok(());
     };
+    if background && (page::drawer() != "changes" || page::drawer_commit().is_some()) {
+        return Ok(());
+    }
     let load = page::load_value();
     let query = match (&commit, &to) {
         (Some(commit), Some(to)) => format!("?commit={}&to={}", encode(commit), encode(to)),
@@ -200,14 +205,27 @@ async fn show_changes_body(
         let loading = page::el("p", "lede", "Loading changes…")?;
         preview_wasm::open_drawer("changes", "Changes", &[], &[loading])?;
     }
-    let request = page::next_drawer_request();
+    // A background diff refresh must not supersede a pending drawer selection.
+    let drawer_request = if background {
+        page::drawer_request()
+    } else {
+        page::next_drawer_request()
+    };
+    let diff_request = CHANGES.with(|changes| {
+        let mut changes = changes.borrow_mut();
+        changes.diff_request += 1;
+        changes.diff_request
+    });
+    let current = || {
+        page::load_value() == load
+            && page::drawer_request() == drawer_request
+            && CHANGES.with(|changes| changes.borrow().diff_request) == diff_request
+            && page::drawer() == "changes"
+    };
     let data = match request_json(&session_path(&sid, &format!("changes{query}")), None).await {
         Ok(data) => data,
         Err(error) => {
-            if page::load_value() != load
-                || page::drawer_request() != request
-                || page::drawer() != "changes"
-            {
+            if !current() {
                 return Ok(());
             }
             if !background {
@@ -234,10 +252,7 @@ async fn show_changes_body(
             return Ok(());
         }
     };
-    if page::load_value() != load
-        || page::drawer_request() != request
-        || page::drawer() != "changes"
-    {
+    if !current() {
         return Ok(());
     }
     let data = page::json_value(&data).unwrap_or(serde_json::Value::Null);
@@ -829,11 +844,6 @@ async fn undo_body() -> Result<(), JsValue> {
     let count = restored.as_ref().map_or(0, |files| files.length());
     page::toast(&format!("{} restored", words::plural(count as i64, "file")));
     refresh_body().await?;
-    if page::drawer() == "changes" && page::drawer_commit().is_none() {
-        spawn_local(async {
-            let _ = show_changes_body(None, None, false).await;
-        });
-    }
     Ok(())
 }
 

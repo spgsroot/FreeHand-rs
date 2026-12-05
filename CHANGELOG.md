@@ -81,6 +81,7 @@ All notable changes to Freehand are recorded here. The format follows
 - MCP HTTP calls return completed results and errors without waiting for an event stream to close.
 - Escape closes the browser's Find bar, drawers, and menus before stopping a running turn.
 - Finishing a turn releases its session lock even while a subprocess is starting.
+- Background Changes refreshes no longer prevent the model context drawer from opening.
 
 ### Removed
 - The Python application package and Electron desktop app are replaced by the native CLI and Tauri app.
