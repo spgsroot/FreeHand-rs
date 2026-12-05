@@ -1,5 +1,8 @@
 # Benchmark runs (Harbor)
 
+For startup, turn latency and memory comparisons between the Python and Rust builds, see the
+[migration acceptance report](rust-migration-acceptance.md).
+
 The native Freehand binary runs a benchmark session without a Python runtime inside the task container. Harbor stays
 the Python host: `freehand.integrations.harbor:FreehandAgent` is still the selector, and the `freehand-harbor` wheel
 in `crates/freehand-harbor` supplies a minimal glue package, a pyo3 bridge that also drives the async host sequence,
