@@ -78,10 +78,10 @@ cargo test --locked -p freehand-ci
 ```
 
 `sh scripts/web-wasm.sh --check` rebuilds the module with the toolchain pinned in
-[`crates/freehand-web/rust-toolchain.toml`](../crates/freehand-web/rust-toolchain.toml) and compares the output with
-`src/web/wasm/`. The Linux native job installs `wasm-pack` 0.15.0 for this check; native Rust checks still use stable.
-`tests/cli_package.rs` stages fake archives and exercises the success path and every failure path without network
-access.
+[`crates/freehand-web/rust-toolchain.toml`](../crates/freehand-web/rust-toolchain.toml), normalizes checkout and
+Cargo paths, and compares the output with `src/web/wasm/`. The Linux native job installs `wasm-pack` 0.15.0 for
+this check; native Rust checks still use stable. `tests/cli_package.rs` stages fake archives and exercises the
+success path and every failure path without network access.
 
 ## Reading a red check
 

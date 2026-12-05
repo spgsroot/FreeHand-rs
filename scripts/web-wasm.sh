@@ -15,6 +15,11 @@ esac
 output=$(mktemp -d "${TMPDIR:-/tmp}/freehand-wasm.XXXXXX")
 trap 'rm -rf "$output"' EXIT
 trap 'exit 1' HUP INT TERM
+# Panic locations otherwise embed the local Cargo registry and checkout paths.
+CARGO_HOME=$(cd "${CARGO_HOME:-$HOME/.cargo}" && pwd -P)
+CARGO_ENCODED_RUSTFLAGS=$(printf '%s\037%s' \
+  "--remap-path-prefix=$CARGO_HOME=/cargo" "--remap-path-prefix=$(pwd -P)=/freehand")
+export CARGO_HOME CARGO_ENCODED_RUSTFLAGS
 (cd crates/freehand-web && wasm-pack build --target web --release --out-dir "$output" --locked)
 for file in freehand_web.js freehand_web_bg.wasm; do
   if "$check"; then
