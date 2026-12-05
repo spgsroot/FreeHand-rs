@@ -265,7 +265,8 @@
       "python": {"state": "UNVERIFIED", "upgrades": 0, "http_requests": 1},
       "rust": {"state": "PASS", "upgrades": 2, "completed_responses": 2, "http_requests": 0,
                "exact_file": true, "visible_reply": true},
-      "live_mid_turn_steering": "UNVERIFIED"
+      "live_mid_turn_steering": "UNVERIFIED",
+      "later_steering_result": "browser_mid_turn_steering"
     },
     "qwen": {
       "direct_text": {"state": "PASS", "http_status": 200},

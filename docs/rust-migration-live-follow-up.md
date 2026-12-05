@@ -31,7 +31,8 @@ session; the container root remained read-only.
 
 The Rust browser client made two WebSocket upgrades and received two completed Responses from DeepSeek. Bash
 wrote the exact file and the window displayed its contents. The relay used HTTPS SSE upstream and did not
-implement mid-turn steering. The run did not verify direct gateway WebSocket or paired browser WebSocket parity.
+implement mid-turn steering. A later paired run verified browser steering with live DeepSeek through a loopback
+WebSocket relay. See `browser_mid_turn_steering` in the [sanitized results][json].
 
 ## Harbor package and container checks
 
@@ -47,7 +48,8 @@ benchmark runtimes directly, not the full `harbor run` orchestration path.
   Neither harness completed the streaming Bash or nonstreaming text-prompt case. A separate minimal request with
   one declared function timed out without streaming and returned HTTP 504 with streaming. The plain-text pass
   does not establish tool support or end-to-end harness parity.
-- **Direct WebSocket:** the authenticated upgrade still returned HTTP 405. Live mid-turn steering was not verified.
+- **Direct WebSocket:** the authenticated upgrade returned HTTP 405. The later relay test did not verify direct
+  gateway steering.
 - **Anthropic Messages:** the gateway returned HTTP 401 to the Messages probe and listed no Claude-named route
   among its 19 models. No separate Anthropic credential was available for a direct provider run.
 - Production ChatGPT and Copilot sign-in, physical desktop drag-and-drop, signed installers and updates, and full
