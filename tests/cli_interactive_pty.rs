@@ -84,6 +84,15 @@ fn ctrl_c_stops_the_turn_and_ctrl_d_exits_the_session() {
     let offset = screen.lock().unwrap().len();
     writer.write_all(&[0x03]).unwrap();
     writer.flush().unwrap();
+    // The final redraw may contain the prompt before the turn drops its session lock.
+    let deadline = Instant::now() + Duration::from_secs(15);
+    while freehand::storage::session_lock::held_by_another(&state_dir).unwrap() {
+        if Instant::now() >= deadline {
+            let _ = child.kill();
+            panic!("Ctrl-C did not release the session lock");
+        }
+        thread::sleep(Duration::from_millis(10));
+    }
     wait_for(
         "the prompt after Ctrl-C",
         &screen,
@@ -91,7 +100,6 @@ fn ctrl_c_stops_the_turn_and_ctrl_d_exits_the_session() {
         offset,
         Duration::from_secs(15),
     );
-    assert!(!freehand::storage::session_lock::held_by_another(&state_dir).unwrap());
     assert!(
         child.try_wait().unwrap().is_none(),
         "Ctrl-C ended the process instead of the turn"
