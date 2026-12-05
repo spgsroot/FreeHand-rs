@@ -248,30 +248,91 @@ document.activeElement?.id || '']",
   node = document.querySelector(SELECTOR);
   if (!node || !node.checkVisibility() || node.disabled) return null;
   node.scrollIntoView({block: 'nearest', inline: 'nearest'});
-  const r = node.getBoundingClientRect();
+  // A control that is still settling when the point is measured can move before the press arrives,
+  // and a click whose press and release land on different elements never reaches the control.
+  let r = node.getBoundingClientRect();
+  for (let tries = 0; tries < 12; tries++) {
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    node = document.querySelector(SELECTOR);
+    if (!node || !node.checkVisibility() || node.disabled) return null;
+    const next = node.getBoundingClientRect();
+    const stable = next.x === r.x && next.y === r.y && next.width === r.width && next.height === r.height;
+    r = next;
+    if (stable) break;
+  }
   for (const fx of [.5, .1, .9]) for (const fy of [.5, .1, .9]) {
     const x = r.x + r.width * fx, y = r.y + r.height * fy;
-    if (node.contains(document.elementFromPoint(x, y))) return [x, y];
+    if (node.contains(document.elementFromPoint(x, y))) {
+      window.__pressTarget = null;
+      document.addEventListener("mousedown", (event) => { window.__pressTarget = event.target; },
+        {capture: true, once: true});
+      return [x, y, r.x, r.y, r.width, r.height];
+    }
   }
   return null;
 })()"#;
         let script = HIT.replace("SELECTOR", &json!(selector).to_string());
-        let point = self.eval(&script)?;
-        let x = point[0]
-            .as_f64()
-            .ok_or_else(|| format!("control is hidden, disabled or covered: {selector}"))?;
-        let y = point[1]
-            .as_f64()
-            .ok_or_else(|| format!("control is hidden, disabled or covered: {selector}"))?;
-        self.call(
-            "Input.dispatchMouseEvent",
-            json!({"type": "mouseMoved", "x": x, "y": y}),
-        )?;
-        for kind in ["mousePressed", "mouseReleased"] {
+        for attempt in 0..2 {
+            let point = self.eval(&script)?;
+            let x = point[0]
+                .as_f64()
+                .ok_or_else(|| format!("control is hidden, disabled or covered: {selector}"))?;
+            let y = point[1]
+                .as_f64()
+                .ok_or_else(|| format!("control is hidden, disabled or covered: {selector}"))?;
             self.call(
                 "Input.dispatchMouseEvent",
-                json!({"type": kind, "x": x, "y": y, "button": "left", "clickCount": 1}),
+                json!({"type": "mouseMoved", "x": x, "y": y}),
             )?;
+            self.call(
+                "Input.dispatchMouseEvent",
+                json!({"type": "mousePressed", "x": x, "y": y, "button": "left", "clickCount": 1}),
+            )?;
+            // The press can land on another element when the page settles under the pointer, and a
+            // press already under way can see the control move before the release.
+            const HELD: &str = r#"(() => {
+  const node = document.querySelector(__SELECTOR__);
+  const x = __X__, y = __Y__;
+  const pressed = window.__pressTarget;
+  const hit = Boolean(node && pressed && (node === pressed || node.contains(pressed)));
+  if (!node || !node.checkVisibility() || node.disabled || !hit) return [false, x, y];
+  const r = node.getBoundingClientRect();
+  const moved = Math.abs(r.x - __RX__) > .5 || Math.abs(r.y - __RY__) > .5
+    || Math.abs(r.width - __RW__) > .5 || Math.abs(r.height - __RH__) > .5;
+  if (!moved) return [true, x, y];
+  for (const fx of [.5, .1, .9]) for (const fy of [.5, .1, .9]) {
+    const px = r.x + r.width * fx, py = r.y + r.height * fy;
+    if (node.contains(document.elementFromPoint(px, py))) return [true, px, py];
+  }
+  return [true, x, y];
+})()"#;
+            let held = HELD
+                .replace("__SELECTOR__", &json!(selector).to_string())
+                .replace("__RX__", &point[2].to_string())
+                .replace("__RY__", &point[3].to_string())
+                .replace("__RW__", &point[4].to_string())
+                .replace("__RH__", &point[5].to_string())
+                .replace("__X__", &x.to_string())
+                .replace("__Y__", &y.to_string());
+            let outcome = self.eval(&held)?;
+            if outcome[0].as_bool().unwrap_or(false) {
+                self.call(
+                    "Input.dispatchMouseEvent",
+                    json!({"type": "mouseReleased", "x": outcome[1], "y": outcome[2],
+                           "button": "left", "clickCount": 1}),
+                )?;
+                return Ok(());
+            }
+            // Cancel the press on the other element, then measure the control again.
+            self.call(
+                "Input.dispatchMouseEvent",
+                json!({"type": "mouseReleased", "x": -1, "y": -1, "button": "left", "clickCount": 1}),
+            )?;
+            if attempt == 1 {
+                return Err(format!(
+                    "the control moved away from the pointer: {selector}"
+                ));
+            }
         }
         Ok(())
     }

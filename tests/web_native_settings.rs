@@ -143,6 +143,13 @@ fn real_chrome_settings_uses_the_rust_controller() {
     }
     page.wait_for("Boolean(view.session)", WAIT)
         .expect("the session");
+    // The session is set before its first turn starts; wait for the scripted answer instead of a
+    // state that is still the idle one from opening the session.
+    page.wait_for(
+        "document.querySelector('.say')?.textContent.includes('ok') && !view.state?.busy",
+        TURN,
+    )
+    .expect("the fixture turn finished");
     let session = page
         .eval("view.session")
         .expect("session id")
@@ -216,7 +223,7 @@ fn real_chrome_settings_uses_the_rust_controller() {
     )
     .expect("Settings stayed after the stacked cancel");
 
-    // The current-conversation scope writes the session's config, not the profile defaults.
+    // The current-conversation scope writes the session's config; new-conversation defaults follow it.
     page.eval("window.__settingsCalls = []")
         .expect("clear calls");
     page.click(".progress-setting .switch")
@@ -229,6 +236,11 @@ fn real_chrome_settings_uses_the_rust_controller() {
         WAIT,
     )
     .expect("the session config write");
+    page.wait_for(
+        "!document.querySelector('.progress-setting .switch').disabled",
+        WAIT,
+    )
+    .expect("the session config answered");
     let body = page
         .eval(
             "JSON.parse(window.__settingsCalls.find(([url, method]) => method === 'POST' \
@@ -243,12 +255,12 @@ fn real_chrome_settings_uses_the_rust_controller() {
         )
         .expect("profile defaults");
     assert_eq!(
-        defaults, true,
-        "a session choice leaves the profile defaults alone"
+        defaults, false,
+        "the session choice also updates the new-conversation defaults"
     );
 
-    // Reopening reloads the profile defaults, which the session choice did not change. The defaults scope then
-    // writes /api/settings, and the same value becomes the profile default.
+    // Reopening reloads the profile defaults, now off. The defaults scope then writes /api/settings and
+    // turns the same value back on.
     page.click(".settings-close").expect("close settings");
     page.wait_for("!document.querySelector('dialog.settings[open]')", WAIT)
         .expect("the closed dialog");
@@ -268,7 +280,7 @@ fn real_chrome_settings_uses_the_rust_controller() {
     .expect("choose the defaults scope");
     page.wait_for(
         "document.querySelector('[data-settings-scope=\"progress_updates\"]').value === 'defaults' \
-          && document.querySelector('.progress-setting .switch').getAttribute('aria-checked') === 'true'",
+          && document.querySelector('.progress-setting .switch').getAttribute('aria-checked') === 'false'",
         WAIT,
     )
     .expect("the defaults scope");
@@ -281,6 +293,11 @@ fn real_chrome_settings_uses_the_rust_controller() {
         WAIT,
     )
     .expect("the settings write");
+    page.wait_for(
+        "!document.querySelector('.progress-setting .switch').disabled",
+        WAIT,
+    )
+    .expect("the settings answered");
     let body = page
         .eval(
             "JSON.parse(window.__settingsCalls.find(([url, method]) => method === 'POST' \
@@ -288,13 +305,13 @@ fn real_chrome_settings_uses_the_rust_controller() {
         )
         .expect("the settings body");
     assert_eq!(body["key"], "progress_updates");
-    assert_eq!(body["value"], false);
+    assert_eq!(body["value"], true);
     let defaults = page
         .eval(
             "fetch('/api/settings').then((r) => r.json()).then((data) => data.values.progress_updates)",
         )
         .expect("profile defaults");
-    assert_eq!(defaults, false, "the profile default is saved");
+    assert_eq!(defaults, true, "the profile default is saved");
 
     // MCP: a draft survives a section switch, and Remove asks in place before it deletes.
     page.click("button[data-settings-tab=\"mcp\"]")

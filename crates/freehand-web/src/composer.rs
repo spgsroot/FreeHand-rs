@@ -3304,18 +3304,10 @@ mod browser {
                     event.stop_immediate_propagation();
                     return;
                 }
+                // Anything the composer itself owns has handled Escape above; what is left belongs to
+                // the page, whose dismiss closes find, a drawer or a menu before it stops a running turn.
                 let mut state = inner.borrow_mut();
                 match name.as_str() {
-                    "Escape" => {
-                        event.prevent_default();
-                        event.stop_propagation();
-                        drop(state);
-                        if let Some(inner) = weak.upgrade() {
-                            spawn_local(async move {
-                                let _ = stop_inner(inner).await;
-                            });
-                        }
-                    }
                     "ArrowUp" | "ArrowDown"
                         if !key.shift_key()
                             && !key.alt_key()

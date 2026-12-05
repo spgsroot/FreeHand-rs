@@ -1594,6 +1594,8 @@ const rect = row.getBoundingClientRect(); return [rect.x + rect.width / 2, rect.
         .expect("the project row point");
     let x = point[0].as_f64().expect("x");
     let y = point[1].as_f64().expect("y");
+    page.eval("window.__logMark = document.getElementById('log').firstElementChild; true")
+        .expect("mark the log");
     page.call(
         "Input.dispatchMouseEvent",
         json!({"type": "mousePressed", "x": x, "y": y, "button": "left", "clickCount": 1}),
@@ -1618,6 +1620,13 @@ search.dispatchEvent(new Event('input', {bubbles: true})); return true; })()",
         .expect("the held row clicked through");
     page.eval("window.__restoreSearchFetch(); true")
         .expect("restore fetch");
+    // Selecting the project clears the conversation twice: once at once, and once when the overview
+    // lands. Wait for both redraws before putting a node into #log for Find to walk.
+    page.wait_for(
+        "document.getElementById('log').firstElementChild !== window.__logMark && !view.opening",
+        WAIT,
+    )
+    .expect("the project opened and redrew the conversation");
 
     // Find walks folded work, opens the fold, and marks the matches with the CSS highlight API.
     page.eval(
