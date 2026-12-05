@@ -69,6 +69,8 @@ pub enum HttpError {
     Decode(serde_json::Error),
     /// The caller's body could not be serialized.
     Encode(serde_json::Error),
+    /// The caller configured an unreadable or invalid CA bundle.
+    TlsConfig(io::Error),
     /// The connection or TLS handshake failed, or the request body could not be sent.
     Transport(reqwest::Error),
     /// The connection failed while reading a successful reply body, after the response headers arrived.
@@ -103,6 +105,7 @@ impl std::fmt::Display for HttpError {
             Self::Encode(error) => {
                 write!(formatter, "the request body could not be encoded: {error}")
             }
+            Self::TlsConfig(error) => error.fmt(formatter),
             Self::Transport(error) | Self::Body(error) => error.fmt(formatter),
             Self::Header(message) => write!(formatter, "invalid header: {message}"),
             Self::Timeout => formatter.write_str("the request timed out"),
@@ -117,6 +120,7 @@ impl std::error::Error for HttpError {
         match self {
             Self::Stream(error) => Some(error),
             Self::Decode(error) | Self::Encode(error) => Some(error),
+            Self::TlsConfig(error) => Some(error),
             Self::Transport(error) | Self::Body(error) => Some(error),
             Self::Status(_)
             | Self::Header(_)
@@ -150,8 +154,7 @@ fn retry_after_value(raw: &str, now: SystemTime) -> Option<f64> {
     )
 }
 
-/// A shared native client. `reqwest`'s default system-proxy and platform TLS behaviour is kept: no proxy or
-/// certificate configuration is invented here.
+/// A shared native client using the platform TLS store and the caller's additional HTTP trust roots.
 #[derive(Clone)]
 pub struct HttpClient {
     client: reqwest::Client,
@@ -161,6 +164,7 @@ pub struct HttpClient {
 impl HttpClient {
     pub fn new(user_agent: impl Into<String>) -> Result<Self, HttpError> {
         let client = reqwest::Client::builder()
+            .tls_certs_merge(crate::runtime::tls::ca_certificates().map_err(HttpError::TlsConfig)?)
             .build()
             .map_err(HttpError::Transport)?;
         Ok(Self {

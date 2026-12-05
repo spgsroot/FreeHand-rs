@@ -42,7 +42,7 @@ use super::http::{PythonFormatter, error, json as json_response, query_value, re
 use crate::mcp;
 use crate::runtime::auth as runtime_auth;
 use crate::runtime::providers::copilot;
-use crate::runtime::{compaction, config};
+use crate::runtime::{compaction, config, tls};
 use crate::storage::project::Project;
 use crate::storage::{auth, context, history, html_export, sessions, settings, workbench_state};
 
@@ -1415,6 +1415,9 @@ pub(crate) async fn list_models_public(
 ) -> Result<Vec<runtime_auth::Model>, runtime_auth::Error> {
     let url = format!("{}/models", base.trim_end_matches('/'));
     let client = reqwest::Client::builder()
+        .tls_certs_merge(
+            tls::ca_certificates().map_err(|error| runtime_auth::Error::Auth(error.to_string()))?,
+        )
         .timeout(runtime_auth::MODELS_TIMEOUT)
         .build()
         .map_err(|_| runtime_auth::Error::Auth("model list failed (request)".to_owned()))?;
@@ -1562,6 +1565,9 @@ pub(crate) fn discovery_error(error: runtime_auth::Error) -> DiscoveryError {
                 "discovery_http",
                 format!("The service could not list models (HTTP {status}). Try again later."),
             ),
+            None if message.starts_with("SSL_CERT_FILE ") => {
+                ("discovery_network", message.to_owned())
+            }
             None if message.contains("timeout") => (
                 "discovery_timeout",
                 "Connection check timed out. Try again later.".to_owned(),

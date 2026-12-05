@@ -196,6 +196,24 @@ fn write_sse(stream: &mut TcpStream, session: Option<&str>, payloads: &[&str]) {
     );
 }
 
+/// An event stream with no end: the connection stays open until *release* is set.
+fn write_held_sse(stream: &mut TcpStream, payloads: &[&str], release: &AtomicBool) {
+    stream
+        .write_all(
+            b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n",
+        )
+        .expect("fixture head");
+    for payload in payloads {
+        let event = format!("data: {payload}\n\n");
+        stream.write_all(event.as_bytes()).expect("fixture event");
+        stream.flush().expect("fixture flush");
+    }
+    let deadline = Instant::now() + LIMIT;
+    while !release.load(Ordering::Relaxed) && Instant::now() < deadline {
+        thread::sleep(POLL);
+    }
+}
+
 fn spec(url: &str) -> Map<String, Value> {
     json!({"url": url}).as_object().expect("object").clone()
 }
@@ -379,6 +397,49 @@ fn configured_headers_expand_and_replace_the_defaults() {
     );
     let expected = format!("Bearer {path}");
     assert_eq!(hits[0].header("authorization"), Some(expected.as_str()));
+}
+
+#[test]
+fn a_completed_event_stream_reply_returns_before_the_stream_closes() {
+    for (reply, key) in [
+        (r#""result": {"ok": true}"#, "result"),
+        (
+            r#""error": {"code": -32603, "message": "tool failed"}"#,
+            "error",
+        ),
+    ] {
+        let release = Arc::new(AtomicBool::new(false));
+        let held = Arc::clone(&release);
+        let payload = format!(r#"{{"jsonrpc": "2.0", "id": 7, {reply}}}"#);
+        let fixture = Fixture::start(move |_index, stream| {
+            write_held_sse(
+                stream,
+                &[
+                    r#"{"jsonrpc": "2.0", "method": "notifications/progress"}"#,
+                    r#"{"jsonrpc": "2.0", "id": 999, "result": {"wrong": true}}"#,
+                    payload.as_str(),
+                ],
+                &held,
+            );
+        });
+        let mut http = http(fixture.url(), LIMIT);
+        let started = Instant::now();
+        http.send(&json!({"jsonrpc": "2.0", "id": 7, "method": "tools/call"}))
+            .expect("send");
+        assert!(
+            started.elapsed() < Duration::from_secs(2),
+            "send waited for the stream to close"
+        );
+        assert_eq!(
+            http.receive(Duration::ZERO).expect("notification")["method"],
+            "notifications/progress"
+        );
+        assert_eq!(http.receive(Duration::ZERO).expect("other id")["id"], 999);
+        let answer = http.receive(Duration::ZERO).expect("reply");
+        assert_eq!(answer["id"], 7);
+        assert!(answer.get(key).is_some(), "{answer}");
+        release.store(true, Ordering::Relaxed);
+    }
 }
 
 #[test]

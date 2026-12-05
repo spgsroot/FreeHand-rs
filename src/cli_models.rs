@@ -14,6 +14,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use freehand::runtime::auth::{self, Model};
 use freehand::runtime::config;
 use freehand::runtime::providers::copilot;
+use freehand::runtime::tls;
 use freehand::storage::auth::Store;
 use freehand::storage::{settings, write_private};
 use serde_json::{Map, Value, json};
@@ -199,6 +200,7 @@ pub fn sync(home: &Path, catalog_url: Option<&str>) -> Result<i32, Box<dyn Error
 
 fn fetch_catalog(url: &str) -> Result<Value, String> {
     let client = reqwest::blocking::Client::builder()
+        .tls_certs_merge(tls::ca_certificates().map_err(|error| error.to_string())?)
         .timeout(CATALOG_TIMEOUT)
         .build()
         .map_err(|_| "request".to_owned())?;
@@ -420,6 +422,9 @@ fn limit_value(value: &Value) -> Option<i64> {
 async fn list_models_public(api_base: &str) -> Result<Vec<Model>, auth::Error> {
     let url = format!("{}/models", api_base.trim_end_matches('/'));
     let client = reqwest::Client::builder()
+        .tls_certs_merge(
+            tls::ca_certificates().map_err(|error| auth::Error::Auth(error.to_string()))?,
+        )
         .timeout(auth::MODELS_TIMEOUT)
         .build()
         .map_err(|_| auth::Error::Auth("model list failed (request)".to_owned()))?;
@@ -505,6 +510,9 @@ fn honest_error(error: &auth::Error) -> String {
         auth::Error::Storage(error) => format!("Could not load models: {error}"),
         auth::Error::Io(_) => unsupported(),
         auth::Error::Auth(message) => {
+            if message.starts_with("SSL_CERT_FILE ") {
+                return message.to_owned();
+            }
             if let Some(status) = http_status(message) {
                 return match status {
                     401 => "Authentication failed (HTTP 401). Check the API key or sign in again."

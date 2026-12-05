@@ -708,6 +708,7 @@ pub fn export_markdown_with_limit(dir: &Path, max_output_lines: usize) -> sessio
     let cwd = session.meta.cwd.as_deref().unwrap_or("None");
     let created = session.meta.created.as_deref().unwrap_or("None");
     let fence = "````";
+    let mut open_console = false;
 
     let mut out = vec![
         format!("# {title}"),
@@ -718,6 +719,15 @@ pub fn export_markdown_with_limit(dir: &Path, max_output_lines: usize) -> sessio
     let known = known_calls(dir);
     for event in journal(dir) {
         let kind = event.get("kind").and_then(Value::as_str).unwrap_or("");
+        if open_console
+            && matches!(
+                kind,
+                "user" | "assistant" | "tool_call" | "transcript_edit" | "interrupt"
+            )
+        {
+            out.extend([fence.to_owned(), String::new()]);
+            open_console = false;
+        }
         match kind {
             "user" => {
                 let text = text_of(event.get("text"), "");
@@ -756,6 +766,7 @@ pub fn export_markdown_with_limit(dir: &Path, max_output_lines: usize) -> sessio
                     Some("bash") => {
                         out.push(format!("{fence}console"));
                         out.push(format!("$ {}", text_of(args.get("command"), "")));
+                        open_console = true;
                     }
                     Some("apply_patch") => {
                         out.extend([
@@ -782,6 +793,9 @@ pub fn export_markdown_with_limit(dir: &Path, max_output_lines: usize) -> sessio
                 }
             }
             "tool_result" if event.get("tool").and_then(Value::as_str) == Some("bash") => {
+                if !open_console {
+                    out.push(format!("{fence}console"));
+                }
                 let text = event
                     .get("output")
                     .and_then(Value::as_str)
@@ -822,6 +836,7 @@ pub fn export_markdown_with_limit(dir: &Path, max_output_lines: usize) -> sessio
                     fence.to_owned(),
                     String::new(),
                 ]);
+                open_console = false;
             }
             "transcript_edit" => match event.get("viewed") {
                 Some(Value::Array(viewed)) if !viewed.is_empty() => out.extend([
@@ -844,6 +859,9 @@ pub fn export_markdown_with_limit(dir: &Path, max_output_lines: usize) -> sessio
             "interrupt" => out.extend(["> ⏹ interrupted".to_owned(), String::new()]),
             _ => {}
         }
+    }
+    if open_console {
+        out.extend([fence.to_owned(), String::new()]);
     }
 
     let meta = &session.state;
@@ -1342,6 +1360,40 @@ mod tests {
     }
 
     #[test]
+    fn markdown_export_closes_an_interrupted_command() {
+        for continued in [false, true] {
+            let home = tempfile::tempdir().unwrap();
+            let dir = session(home.path(), "interrupted", json!({"cwd": "/work"}));
+            put(
+                &dir.join(".state").join("meta.json"),
+                json!({"model_calls": 1}),
+            );
+            let mut events = vec![json!({
+                "kind": "tool_call",
+                "tool": "bash",
+                "args": args(json!({"command": "sleep 10"})).to_json_string(),
+            })];
+            if continued {
+                events.extend([
+                    json!({"kind": "interrupt"}),
+                    json!({"kind": "assistant", "text": "The command was stopped."}),
+                ]);
+            }
+            journal_file(&dir, &events);
+
+            let markdown = export_markdown(&dir).unwrap();
+            assert_eq!(markdown.matches("````console").count(), 1, "{markdown}");
+            assert_eq!(markdown.matches("````").count(), 2, "{markdown}");
+            assert!(markdown.contains("$ sleep 10\n````\n"), "{markdown}");
+            assert!(markdown.contains("1 model calls"), "{markdown}");
+            if continued {
+                assert!(markdown.contains("````\n\n> ⏹ interrupted"), "{markdown}");
+                assert!(markdown.contains("The command was stopped."), "{markdown}");
+            }
+        }
+    }
+
+    #[test]
     fn markdown_is_ordered_and_keeps_hidden_and_truncated_history() {
         let home = tempfile::tempdir().unwrap();
         let dir = session(
@@ -1410,7 +1462,7 @@ mod tests {
         );
 
         let expected = format!(
-            "# Synthetic history\n\nFreehand session `20260101-000000-fedcba` · /work/demo · openai-responses fixture-model · started 2026-01-01T00:00:00+0000\n\n## You\n\nAsk one\n\n## You (shared)\n\n````text\nshared output\n````\n\n## You (queued while the model worked)\n\nwhile busy\n\n## Model\n\nAnswer **one**.\n\n````console\n$ printf 'x\\ny\\n'\nline1\nline2\n[exit 0, 0.1s]\n````\n\n````diff\n*** Begin Patch\n*** Update File: a.txt\n+one\n-two\n*** End Patch\n````\n\n**Finished:** {summary}\n\n`read_file` {{\"path\": \"\\u6587\\u4ef6.txt\"}}\n\nrow 1\nrow 2\nrow 3\nrow 4\nrow 5\n… 10 lines …\nrow 16\nrow 17\nrow 18\nrow 19\nrow 20\n[exit 3, 1.5s]\n````\n\n> ◉ The model viewed 2 images · 1400×954, 12 KB\n\n> ↺ You edited the context: 48.2K → ≈9.6K tokens (-80%) · +1 image\n\n> ↺ The model edited the context: 5 → 2 items · -1 image\n\n> ⏹ interrupted\n\n## You\n\nSecond question\n\n## Model\n\nSecond answer.\n\n## You\n\nAfter rewind\n\n---\n\n2 model calls · 3 tool calls · input 1,000 tokens (90% cached) · output 50 · $0.01 at API prices\n"
+            "# Synthetic history\n\nFreehand session `20260101-000000-fedcba` · /work/demo · openai-responses fixture-model · started 2026-01-01T00:00:00+0000\n\n## You\n\nAsk one\n\n## You (shared)\n\n````text\nshared output\n````\n\n## You (queued while the model worked)\n\nwhile busy\n\n## Model\n\nAnswer **one**.\n\n````console\n$ printf 'x\\ny\\n'\nline1\nline2\n[exit 0, 0.1s]\n````\n\n````diff\n*** Begin Patch\n*** Update File: a.txt\n+one\n-two\n*** End Patch\n````\n\n**Finished:** {summary}\n\n`read_file` {{\"path\": \"\\u6587\\u4ef6.txt\"}}\n\n````console\nrow 1\nrow 2\nrow 3\nrow 4\nrow 5\n… 10 lines …\nrow 16\nrow 17\nrow 18\nrow 19\nrow 20\n[exit 3, 1.5s]\n````\n\n> ◉ The model viewed 2 images · 1400×954, 12 KB\n\n> ↺ You edited the context: 48.2K → ≈9.6K tokens (-80%) · +1 image\n\n> ↺ The model edited the context: 5 → 2 items · -1 image\n\n> ⏹ interrupted\n\n## You\n\nSecond question\n\n## Model\n\nSecond answer.\n\n## You\n\nAfter rewind\n\n---\n\n2 model calls · 3 tool calls · input 1,000 tokens (90% cached) · output 50 · $0.01 at API prices\n"
         );
         assert_eq!(export_markdown_with_limit(&dir, 10).unwrap(), expected);
 

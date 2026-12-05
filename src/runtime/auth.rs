@@ -816,6 +816,9 @@ fn random_bytes() -> Result<[u8; 32]> {
 
 fn http_client(timeout: Duration, operation: &'static str) -> Result<Client> {
     Client::builder()
+        .tls_certs_merge(
+            super::tls::ca_certificates().map_err(|error| Error::Auth(error.to_string()))?,
+        )
         .timeout(timeout)
         .build()
         .map_err(|_| Error::Auth(format!("{operation} failed (client)")))

@@ -756,10 +756,34 @@ pub async fn create_pr(root: &Path, title: &str, body: &str) -> Result<CreatedPu
         state.default.as_str()
     };
     Ok(CreatedPullRequest {
-        url: format!("{web}/compare/{base}...{}?expand=1", state.branch),
+        url: compare_url(&web, base, &state.branch),
         output: String::new(),
         created: false,
     })
+}
+
+/// A branch ref as one path segment: Python's `quote(ref, safe="")`.
+fn encode_ref(reference: &str) -> String {
+    const HEX: &[u8; 16] = b"0123456789ABCDEF";
+    let mut encoded = String::with_capacity(reference.len());
+    for byte in reference.bytes() {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_' | b'~') {
+            encoded.push(char::from(byte));
+        } else {
+            encoded.push('%');
+            encoded.push(char::from(HEX[usize::from(byte >> 4)]));
+            encoded.push(char::from(HEX[usize::from(byte & 0x0f)]));
+        }
+    }
+    encoded
+}
+
+fn compare_url(web: &str, base: &str, branch: &str) -> String {
+    format!(
+        "{web}/compare/{}...{}?expand=1",
+        encode_ref(base),
+        encode_ref(branch)
+    )
 }
 
 /// A branch name from the person: trimmed, at most two hundred characters and never an option.
@@ -1026,4 +1050,26 @@ fn tail_chars(text: &str, limit: usize) -> String {
     text.char_indices()
         .nth(length - limit)
         .map_or_else(String::new, |(index, _)| text[index..].to_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn compare_links_encode_both_refs() {
+        let web = "https://github.com/example/project";
+        let base = "release/#stable";
+        for (branch, encoded) in [
+            ("fix/#123", "fix%2F%23123"),
+            ("feature/100%done", "feature%2F100%25done"),
+            ("feature/a&b", "feature%2Fa%26b"),
+            ("feature/中文", "feature%2F%E4%B8%AD%E6%96%87"),
+        ] {
+            assert_eq!(
+                compare_url(web, base, branch),
+                format!("{web}/compare/release%2F%23stable...{encoded}?expand=1")
+            );
+        }
+    }
 }

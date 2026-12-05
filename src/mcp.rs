@@ -8,6 +8,7 @@
 //! spec's expanded `env`, one JSON message per line in and out. Its stderr, and any stray stdout
 //! line, stays as a short diagnostic tail with values supplied through `env` redacted.
 
+use std::collections::HashSet;
 use std::fmt;
 use std::time::Duration;
 
@@ -212,14 +213,16 @@ impl<T: Transport> Client<T> {
     }
 
     /// Every tool on the server, following `nextCursor` for at most [`MAX_TOOL_PAGES`] pages.
+    /// A non-string or repeated cursor and an unfinished page limit are errors, never a truncated list.
     pub fn tools(&mut self) -> Result<Vec<Map<String, Value>>, Error> {
         let mut found = Vec::new();
-        let mut cursor: Option<Value> = None;
+        let mut cursor: Option<String> = None;
+        let mut cursors = HashSet::new();
         for _ in 0..MAX_TOOL_PAGES {
-            let page = match cursor.as_ref().filter(|cursor| truthy(Some(cursor))) {
+            let page = match &cursor {
                 Some(cursor) => {
                     let mut params = Map::new();
-                    params.insert("cursor".to_owned(), cursor.clone());
+                    params.insert("cursor".to_owned(), Value::String(cursor.clone()));
                     self.request("tools/list", Some(&params))?
                 }
                 None => self.request("tools/list", None)?,
@@ -233,12 +236,25 @@ impl<T: Transport> Client<T> {
                         .cloned(),
                 );
             }
-            cursor = page.get("nextCursor").cloned();
-            if !truthy(cursor.as_ref()) {
-                break;
+            let next = page.get("nextCursor");
+            if !truthy(next) {
+                return Ok(found);
             }
+            let Some(next) = next.and_then(Value::as_str) else {
+                return Err(Error::new(
+                    "the server returned an invalid or repeated tools/list cursor",
+                ));
+            };
+            if !cursors.insert(next.to_owned()) {
+                return Err(Error::new(
+                    "the server returned an invalid or repeated tools/list cursor",
+                ));
+            }
+            cursor = Some(next.to_owned());
         }
-        Ok(found)
+        Err(Error::new(
+            "the server's tool list exceeded 50 pages; the list is incomplete",
+        ))
     }
 
     /// Call one tool with a JSON object of arguments.

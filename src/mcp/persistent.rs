@@ -28,6 +28,7 @@ use std::fmt::Write as _;
 use std::fs::{self, File, OpenOptions, TryLockError};
 use std::io::{self, Read, Write};
 use std::net::Shutdown;
+use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt, PermissionsExt};
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::os::unix::process::CommandExt;
@@ -158,7 +159,7 @@ pub fn socket_path_in(
         })
         .collect();
     let path = root.join(format!("{short}-{signature}.sock"));
-    if path.to_string_lossy().chars().count() > SOCKET_PATH_LIMIT {
+    if path.as_os_str().as_bytes().len() > SOCKET_PATH_LIMIT {
         return Ok(
             env::temp_dir().join(format!("fh-mcp-{}-{signature}.sock", unsafe {
                 libc::getuid()

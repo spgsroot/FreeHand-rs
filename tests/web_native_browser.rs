@@ -1294,22 +1294,9 @@ view.modelsLoading = Promise.resolve(); \
 keep('freehand.favoriteModels', []); keep('freehand.recentModels', []); true",
     )
     .expect("the offline model list");
-    page.eval(
-        "window.pickerTrace = []; for (const kind of ['pointerdown', 'pointerup', 'click', 'focusin', 'resize']) {\
-  window.addEventListener(kind, e => { const t = e.target; \
-    if (window.pickerTrace.length < 50) window.pickerTrace.push([kind, t?.closest?.('#model')?.id, \
-      t?.tagName, t?.className?.baseVal ?? t?.className, document.activeElement?.id, \
-      Boolean(document.querySelector('.pop.models'))]); }, true); } true",
-    )
-    .expect("trace actual browser input");
     page.click("#model").expect("open the model picker");
     page.wait_for("Boolean(document.querySelector('.pop.models'))", WAIT)
-        .unwrap_or_else(|error| {
-            panic!(
-                "the model picker: {error}; events: {:?}",
-                page.eval("window.pickerTrace")
-            )
-        });
+        .expect("the model picker");
     let shape = page
         .eval(
             "({ role: document.querySelector('.pop.models').getAttribute('role'), \

@@ -114,7 +114,11 @@ impl Http {
             .body(body)
             .send()
             .map_err(|error| unreachable(&self.url, error.without_url()))?;
-        self.absorb(response)
+        let wanted = message
+            .get("method")
+            .and_then(|_| message.get("id"))
+            .filter(|id| !id.is_null());
+        self.absorb(response, wanted)
     }
 
     /// The next queued message. Unlike [`Stdio::receive`](super::stdio::Stdio), the answer already
@@ -146,7 +150,7 @@ impl Http {
     /// The transport keeps nothing open between messages.
     pub fn close(&mut self) {}
 
-    fn absorb(&mut self, mut response: Response) -> Result<(), Error> {
+    fn absorb(&mut self, mut response: Response, wanted: Option<&Value>) -> Result<(), Error> {
         if !response.status().is_success() {
             let status = response.status().as_u16();
             let mut body = Vec::new();
@@ -200,6 +204,11 @@ impl Http {
             for event in SseEvents::new(BufReader::new(response)) {
                 let event = event.map_err(|error| unreachable(&self.url, error))?;
                 self.take(&event.data);
+                // The matching reply completes the exchange; a stream that stays open past it
+                // must not hold the caller.
+                if wanted.is_some_and(|wanted| self.replied(wanted)) {
+                    return Ok(());
+                }
             }
         } else {
             let body = read_body(&mut response, &self.url)?;
@@ -221,6 +230,15 @@ impl Http {
             Ok(message @ Value::Object(_)) => self.inbox.push_back(message),
             Ok(_) | Err(_) => {}
         }
+    }
+
+    /// Whether *wanted* already has a terminal reply, which no later event can change.
+    fn replied(&self, wanted: &Value) -> bool {
+        self.inbox.iter().any(|message| {
+            message.get("id") == Some(wanted)
+                && message.get("method").is_none()
+                && (message.get("result").is_some() || message.get("error").is_some())
+        })
     }
 }
 

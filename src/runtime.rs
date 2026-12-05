@@ -10,6 +10,7 @@ pub mod providers;
 pub mod responses_turn;
 pub mod shellenv;
 pub mod sse;
+pub mod tls;
 pub mod user_hooks;
 
 mod cancel;

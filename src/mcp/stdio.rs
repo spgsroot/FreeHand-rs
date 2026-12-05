@@ -114,7 +114,7 @@ impl Stdio {
     pub fn receive(&mut self, timeout: Duration) -> Result<Value, Error> {
         match self.inbox.recv_timeout(timeout) {
             Ok(Some(message)) => Ok(message),
-            Ok(None) => Err(self.stopped()),
+            Ok(None) => Err(self.closed_output(timeout)),
             Err(RecvTimeoutError::Disconnected) => Err(self.stopped()),
             Err(RecvTimeoutError::Timeout) => {
                 let error = Error::new(format!(
@@ -149,6 +149,25 @@ impl Stdio {
             "the server stopped (exit status {status}){}",
             self.said()
         ))
+    }
+
+    /// A server that ended its stdout may be exiting or may have closed only that pipe. Python
+    /// gives it a moment to exit, so a live process is a transport error instead of a false status.
+    fn closed_output(&mut self, timeout: Duration) -> Error {
+        match wait(&mut self.child, timeout.min(Duration::from_millis(100))) {
+            Some(status) => {
+                self.drain_diagnostics();
+                Error::new(format!(
+                    "the server stopped (exit status {}){}",
+                    status_text(status),
+                    self.said()
+                ))
+            }
+            None => Error::new(format!(
+                "the server closed its output before replying{}",
+                self.said()
+            )),
+        }
     }
 
     /// Reap the process, killing it if the stdout EOF did not come with an exit; return Python's

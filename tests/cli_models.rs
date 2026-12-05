@@ -73,6 +73,36 @@ fn models_lists_the_configured_provider_with_its_key() {
 }
 
 #[test]
+fn models_rejects_an_invalid_ca_bundle_before_sending_credentials() {
+    let server = JsonServer::start(json!({"data": [{"id": "fixture-model"}]}));
+    let home = home(json!({
+        "provider": "openai-chat",
+        "api_base": format!("{}/v1", server.url()),
+        "auth": "api_key",
+        "api_key_env": "FIXTURE_MODEL_KEY",
+    }));
+    let cwd = tempfile::tempdir().unwrap();
+    let pem = cwd.path().join("invalid.pem");
+    fs::write(&pem, "not a certificate bundle\n").unwrap();
+    let output = run(
+        home.path(),
+        cwd.path(),
+        &["models"],
+        &[
+            ("SSL_CERT_FILE", pem.to_str().unwrap()),
+            ("FIXTURE_MODEL_KEY", "sk-model-key"),
+        ],
+    );
+    assert_eq!(output.status.code(), Some(1));
+    assert!(
+        stderr(&output).contains("SSL_CERT_FILE"),
+        "{}",
+        stderr(&output)
+    );
+    assert!(server.requests().is_empty());
+}
+
+#[test]
 fn models_never_sends_the_saved_plan_token_to_a_custom_address() {
     let server = JsonServer::start(json!({"data": [{"id": "local-model"}]}));
     let base = format!("{}/v1", server.url());

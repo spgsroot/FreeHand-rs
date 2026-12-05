@@ -6,6 +6,7 @@
 use std::env;
 use std::fs;
 use std::io::{self, Read, Write};
+use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::PermissionsExt;
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
@@ -194,7 +195,7 @@ fn the_socket_name_is_stable_private_and_matches_python() {
             & 0o777,
         0o700
     );
-    assert!(socket.to_string_lossy().chars().count() <= 96);
+    assert!(socket.as_os_str().as_bytes().len() <= 96);
 
     // Environment key order cannot matter; a changed value or argument order must.
     let reordered = map(json!({
@@ -297,6 +298,25 @@ fn a_long_profile_falls_back_to_the_temp_directory() {
             ),
         "{socket:?}"
     );
+}
+
+#[test]
+fn a_unicode_profile_uses_the_short_socket_fallback() {
+    // Under /tmp this path is under 96 characters but over 96 bytes, the difference the fix covers.
+    let home = tempfile::tempdir_in("/tmp").expect("home");
+    let unicode = home.path().join("用".repeat(30));
+    let socket = persistent::socket_path_in(&unicode, "server", &map(json!({"command": "fake"})))
+        .expect("path");
+    assert_eq!(socket.parent(), Some(env::temp_dir().as_path()));
+}
+
+#[test]
+fn a_short_ascii_profile_keeps_its_private_socket_directory() {
+    let home = tempfile::tempdir_in("/tmp").expect("home");
+    let socket =
+        persistent::socket_path_in(home.path(), "server", &map(json!({"command": "fake"})))
+            .expect("path");
+    assert_eq!(socket.parent(), Some(home.path().join("mcp").as_path()));
 }
 
 #[test]

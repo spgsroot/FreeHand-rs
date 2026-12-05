@@ -929,6 +929,54 @@ mod tests {
     }
 
     #[test]
+    fn invalid_record_shapes_do_not_hide_healthy_sessions() {
+        let home = home();
+        let healthy = session(
+            home.path(),
+            ID,
+            json!({"cwd": "/work", "interactive": true}),
+        );
+        put(
+            &healthy.join(".state").join("meta.json"),
+            json!({"turn": 1}),
+        );
+        for (name, value) in [
+            ("null", Value::Null),
+            ("array", json!([])),
+            ("string", json!("broken")),
+            ("number", json!(42)),
+        ] {
+            let dir = session(home.path(), name, value);
+            put(&dir.join("messages.json"), json!([{"time": 1}]));
+        }
+        assert_eq!(ids(&all_sessions(home.path()).unwrap()), [ID]);
+    }
+
+    #[test]
+    fn invalid_runtime_metadata_keeps_a_session_available() {
+        let home = home();
+        let dir = session(
+            home.path(),
+            ID,
+            json!({"cwd": "/work", "interactive": true, "title": "Saved"}),
+        );
+        put(&dir.join("messages.json"), json!([{"time": 1}]));
+        for bad in [Value::Null, json!([]), json!("broken"), json!(42)] {
+            put(&dir.join(".state").join("meta.json"), bad);
+            let loaded = load(&dir).unwrap();
+            assert_eq!(loaded.title(), "Saved");
+            assert!(loaded.state.is_empty());
+            assert!(loaded.has_messages);
+            assert!(
+                all_sessions(home.path())
+                    .unwrap()
+                    .iter()
+                    .any(|session| session.dir == dir)
+            );
+        }
+    }
+
+    #[test]
     fn mutations_keep_unknown_fields_and_an_explicit_null_project() {
         let home = home();
         let dir = session(

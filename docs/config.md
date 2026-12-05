@@ -400,6 +400,7 @@ numbers and usage totals remain cumulative. `max_cost_usd` still limits the tota
 |---|---|
 | `FREEHAND_HOME` | where all of the above lives, instead of `~/.freehand` |
 | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` | API keys; any other name can be set with `api_key_env` |
+| `SSL_CERT_FILE` | extra PEM CA certificates for provider HTTP, model discovery and catalog sync |
 | `VISUAL`, `EDITOR` | the editor `/context` and Ctrl-G open |
 | `FREEHAND_VERSION`, `FREEHAND_TARGET`, `FREEHAND_BIN_DIR` | for `install.sh`: pin a release tag, override the target triple or the binary directory |
 | `FREEHAND_ARCHIVE`, `FREEHAND_CHECKSUMS`, `FREEHAND_BASE_URL` | for `install.sh`: install a local archive and checksum file, or fetch from another release mirror |

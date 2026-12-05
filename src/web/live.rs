@@ -2429,7 +2429,18 @@ fn store_image(folder: &Path, bytes: &[u8]) -> io::Result<String> {
         .recursive(true)
         .mode(0o700)
         .create(folder)?;
-    let mut number = fs::read_dir(folder)?.count() + 1;
+    let mut number = fs::read_dir(folder)?
+        .filter_map(Result::ok)
+        .filter_map(|entry| {
+            entry
+                .path()
+                .file_stem()
+                .and_then(|stem| stem.to_str())
+                .and_then(|stem| stem.parse::<u64>().ok())
+        })
+        .max()
+        .unwrap_or(0)
+        .saturating_add(1);
     loop {
         if number > 9999 {
             return Err(io::Error::new(
@@ -2791,5 +2802,51 @@ mod activity_tests {
         let doing = inner.doing.unwrap();
         assert_eq!(doing["text"].as_str().unwrap().chars().count(), 160);
         assert!(!doing.to_string().contains("rest"));
+    }
+}
+
+#[cfg(test)]
+mod image_tests {
+    use super::*;
+
+    const PNG: &[u8] = b"\x89PNG\r\n\x1a\n";
+
+    fn picture(tag: &[u8]) -> Vec<u8> {
+        [PNG, tag].concat()
+    }
+
+    #[test]
+    fn a_removed_attachment_never_lets_a_new_one_replace_the_others() {
+        let root = tempfile::tempdir().unwrap();
+        let first = store_image(root.path(), &picture(b"first")).unwrap();
+        let second = store_image(root.path(), &picture(b"second")).unwrap();
+        let third = store_image(root.path(), &picture(b"third")).unwrap();
+        fs::remove_file(root.path().join(&second)).unwrap();
+        let newest = store_image(root.path(), &picture(b"newest")).unwrap();
+
+        assert_eq!(first, "0001.png");
+        assert_eq!(third, "0003.png");
+        assert_eq!(newest, "0004.png");
+        assert_eq!(
+            fs::read(root.path().join(&first)).unwrap(),
+            picture(b"first")
+        );
+        assert_eq!(
+            fs::read(root.path().join(&third)).unwrap(),
+            picture(b"third")
+        );
+    }
+
+    #[test]
+    fn numbering_continues_from_the_highest_saved_image() {
+        let folder = tempfile::tempdir().unwrap();
+        fs::write(folder.path().join("0007.jpg"), b"saved jpeg").unwrap();
+        fs::write(folder.path().join("notes.txt"), b"ignore me").unwrap();
+        let image = store_image(folder.path(), PNG).unwrap();
+        assert_eq!(image, "0008.png");
+        assert_eq!(
+            fs::read(folder.path().join("0007.jpg")).unwrap(),
+            b"saved jpeg"
+        );
     }
 }

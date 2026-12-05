@@ -1526,6 +1526,7 @@ fn request_retry(
         | HttpError::Body(_)
         | HttpError::BodyTimeout
         | HttpError::Encode(_)
+        | HttpError::TlsConfig(_)
         | HttpError::Header(_)
         | HttpError::Cancelled => None,
     }
@@ -1635,9 +1636,10 @@ fn stream_decision(error: &HttpError) -> StreamDecision {
             reason: "the service did not answer in time".to_owned(),
             detail: "the request timed out".to_owned(),
         },
-        HttpError::Encode(_) | HttpError::Header(_) | HttpError::Cancelled => {
-            StreamDecision::Terminal
-        }
+        HttpError::Encode(_)
+        | HttpError::Header(_)
+        | HttpError::TlsConfig(_)
+        | HttpError::Cancelled => StreamDecision::Terminal,
     }
 }
 

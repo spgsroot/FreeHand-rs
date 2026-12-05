@@ -457,6 +457,16 @@ fn main() {
         "hold" => hold(&mut lines),
         "cli" => cli(&mut lines),
         "persistent" => persistent(&mut lines),
+        "diagnostics" => {
+            println!("null");
+            println!("[]");
+            println!("\"starting\"");
+            println!("42");
+            println!("true");
+            normal(&mut lines, &extra);
+        }
+        "repeat-cursor" => paginate(&mut lines, |_| Some("same".to_owned())),
+        "endless-cursor" => paginate(&mut lines, |page| Some(page.to_string())),
         _ => normal(&mut lines, &extra),
     }
 }
@@ -588,6 +598,31 @@ fn normal(lines: &mut impl Iterator<Item = io::Result<String>>, extra: &[String]
                     }
                     other => send(&error(id, -32602, &format!("Unknown tool: {other}"))),
                 }
+            }
+            _ => {}
+        }
+    }
+}
+
+fn paginate(
+    lines: &mut impl Iterator<Item = io::Result<String>>,
+    mut next: impl FnMut(usize) -> Option<String>,
+) {
+    let mut page = 0;
+    while let Some(message) = read_message(lines) {
+        match message.get("method").and_then(Json::as_str).unwrap_or("") {
+            "initialize" => send(&result(
+                message.get("id"),
+                initialize_result("pagination-fixture"),
+            )),
+            "notifications/initialized" => {}
+            "tools/list" => {
+                let mut reply = vec![("tools", Json::Array(vec![tool("echo", "Say it back.")]))];
+                if let Some(cursor) = next(page) {
+                    reply.push(("nextCursor", string(cursor)));
+                }
+                page += 1;
+                send(&result(message.get("id"), object(reply)));
             }
             _ => {}
         }

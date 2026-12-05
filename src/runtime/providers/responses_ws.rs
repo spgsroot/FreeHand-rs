@@ -15,28 +15,34 @@
 //! `error` event is a [`WsError::Stream`]; cancel is [`WsError::Cancelled`].
 //!
 //! Framing, the upgrade handshake, masking, ping/pong and close are [`tokio_tungstenite`]'s; TLS is the platform's
-//! through `native-tls`, like `reqwest`'s default elsewhere in the runtime. Proxy CONNECT is not implemented: behind
-//! a proxy that blocks WebSocket upgrades the call is a connection failure and falls back to HTTP.
+//! through `native-tls`, like `reqwest`'s default elsewhere in the runtime. An HTTP proxy named by `https_proxy`
+//! (or `http_proxy`) is reached with `CONNECT`, bracketing an IPv6 destination as `wsclient._connect` does; the
+//! loopback hosts and `no_proxy` bypass it. A proxy that refuses the tunnel is a connection failure and falls back
+//! to HTTP.
 
 use std::borrow::Cow;
 use std::collections::VecDeque;
+use std::env;
 use std::fmt;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
+use base64::Engine;
 use futures_util::sink::SinkExt;
 use futures_util::stream::{SplitSink, StreamExt};
 use serde::Serialize;
 use serde::ser::{SerializeMap, Serializer};
 use serde_json::{Map, Value, json};
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::net::TcpStream;
 use tokio::sync::{mpsc, oneshot};
 use tokio_tungstenite::tungstenite::Message;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
-use tokio_tungstenite::tungstenite::http::HeaderValue;
+use tokio_tungstenite::tungstenite::handshake::client::Response;
 use tokio_tungstenite::tungstenite::http::header::HeaderName;
-use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async};
+use tokio_tungstenite::tungstenite::http::{HeaderValue, Request};
+use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, client_async_tls_with_config};
 
 use super::http::HttpStatusError;
 use super::{StreamError, StreamFailure, StreamInterrupted, json_dumps, python_str, truthy};
@@ -45,7 +51,154 @@ use crate::runtime::Cancel;
 /// Python's default WebSocket handshake deadline.
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(15);
 
-type Socket = WebSocketStream<MaybeTlsStream<TcpStream>>;
+trait IoStream: AsyncRead + AsyncWrite + Unpin + Send {}
+impl<T: AsyncRead + AsyncWrite + Unpin + Send> IoStream for T {}
+
+type Socket = WebSocketStream<MaybeTlsStream<Box<dyn IoStream>>>;
+
+/// The HTTP proxy `https_proxy`/`http_proxy` names, parsed as `wsclient._connect` parses it.
+struct Proxy {
+    host: String,
+    port: u16,
+    tls: bool,
+    username: Option<String>,
+    password: Option<String>,
+}
+
+impl Proxy {
+    /// The proxy for a destination, matching `wsclient._proxy_for`: the loopback hosts and
+    /// `no_proxy` bypass it, `wss` reads the secure variable first, then the plain one, and only
+    /// `http(s)://` URLs are used.
+    fn for_destination(scheme: &str, host: &str) -> Option<Self> {
+        let host = host.trim_start_matches('[').trim_end_matches(']');
+        if host.is_empty()
+            || matches!(
+                host.to_ascii_lowercase().as_str(),
+                "127.0.0.1" | "localhost" | "::1"
+            )
+            || bypassed(host)
+        {
+            return None;
+        }
+        let name = if matches!(scheme, "wss" | "https") {
+            "https_proxy"
+        } else {
+            "http_proxy"
+        };
+        let url = variable(name).or_else(|| variable("http_proxy"))?;
+        Self::parse(&url)
+    }
+
+    fn parse(url: &str) -> Option<Self> {
+        let (scheme, rest) = url.split_once("://")?;
+        let tls = match scheme.to_ascii_lowercase().as_str() {
+            "http" => false,
+            "https" => true,
+            _ => return None,
+        };
+        let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
+        let (userinfo, authority) = match authority.rsplit_once('@') {
+            Some((userinfo, authority)) => (Some(userinfo), authority),
+            None => (None, authority),
+        };
+        let (host, port) = if let Some(rest) = authority.strip_prefix('[') {
+            let (host, rest) = rest.split_once(']')?;
+            let port = rest.strip_prefix(':').and_then(|port| port.parse().ok());
+            (host.to_owned(), port)
+        } else {
+            match authority.rsplit_once(':') {
+                Some((host, port))
+                    if !port.is_empty() && port.bytes().all(|byte| byte.is_ascii_digit()) =>
+                {
+                    (host.to_owned(), port.parse().ok())
+                }
+                _ => (authority.to_owned(), None),
+            }
+        };
+        if host.is_empty() {
+            return None;
+        }
+        let (username, password) = match userinfo {
+            Some(userinfo) => match userinfo.split_once(':') {
+                Some((username, password)) => (Some(unquote(username)), Some(unquote(password))),
+                None => (Some(unquote(userinfo)), None),
+            },
+            None => (None, None),
+        };
+        Some(Self {
+            host,
+            port: port.unwrap_or(if tls { 443 } else { 8080 }),
+            tls,
+            username,
+            password,
+        })
+    }
+}
+
+/// An environment variable as `urllib.getproxies_environment` reads it: the lowercase name wins,
+/// and an empty value is unset.
+fn variable(name: &str) -> Option<String> {
+    [name.to_owned(), name.to_ascii_uppercase()]
+        .into_iter()
+        .find_map(|name| env::var(name).ok().filter(|value| !value.is_empty()))
+}
+
+/// `urllib.proxy_bypass_environment`: a comma-separated suffix list, `*` for everything.
+fn bypassed(host: &str) -> bool {
+    let Some(no_proxy) = variable("no_proxy") else {
+        return false;
+    };
+    if no_proxy.trim() == "*" {
+        return true;
+    }
+    let host = host.to_ascii_lowercase();
+    no_proxy.split(',').any(|name| {
+        let name = name.trim().trim_start_matches('.').to_ascii_lowercase();
+        !name.is_empty() && (host == name || host.ends_with(&format!(".{name}")))
+    })
+}
+
+/// The `CONNECT` target: an IPv6 literal is bracketed so its colons cannot be read as the port.
+fn connect_authority(host: &str, port: u16) -> String {
+    if host.contains(':') {
+        format!("[{host}]:{port}")
+    } else {
+        format!("{host}:{port}")
+    }
+}
+
+/// `urllib.parse.unquote` for proxy credentials.
+fn unquote(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let mut decoded = Vec::with_capacity(bytes.len());
+    let mut index = 0;
+    while index < bytes.len() {
+        if bytes[index] == b'%'
+            && index + 2 < bytes.len()
+            && let (Some(high), Some(low)) = (hex(bytes[index + 1]), hex(bytes[index + 2]))
+        {
+            decoded.push(high * 16 + low);
+            index += 3;
+            continue;
+        }
+        decoded.push(bytes[index]);
+        index += 1;
+    }
+    String::from_utf8_lossy(&decoded).into_owned()
+}
+
+fn hex(byte: u8) -> Option<u8> {
+    match byte {
+        b'0'..=b'9' => Some(byte - b'0'),
+        b'a'..=b'f' => Some(byte - b'a' + 10),
+        b'A'..=b'F' => Some(byte - b'A' + 10),
+        _ => None,
+    }
+}
+
+fn connect_error(error: impl fmt::Display) -> WsError {
+    WsError::Fallback(format!("WebSocket connection failed ({error})."))
+}
 
 /// One Responses call over the WebSocket transport.
 pub struct Call<'a> {
@@ -271,6 +424,106 @@ fn gpt_six_or_later(slug: &str) -> bool {
     tail.is_empty() || tail.starts_with('.') || tail.starts_with('-')
 }
 
+/// Open the WebSocket, through the proxy when one is configured. The stream is boxed so the direct
+/// and tunneled connections produce the same [`Socket`].
+async fn connect(
+    request: Request<()>,
+    proxy: Option<Proxy>,
+) -> Result<(Socket, Response), WsError> {
+    let host = request
+        .uri()
+        .host()
+        .unwrap_or_default()
+        .trim_start_matches('[')
+        .trim_end_matches(']')
+        .to_owned();
+    if host.is_empty() {
+        return Err(connect_error("the URL has no host"));
+    }
+    let port = request
+        .uri()
+        .port_u16()
+        .unwrap_or(if request.uri().scheme_str() == Some("wss") {
+            443
+        } else {
+            80
+        });
+    let stream: Box<dyn IoStream> = match proxy {
+        Some(proxy) => tunnel(&proxy, &host, port).await?,
+        None => Box::new(
+            TcpStream::connect((host.as_str(), port))
+                .await
+                .map_err(|error| {
+                    classify_connect(tokio_tungstenite::tungstenite::Error::Io(error))
+                })?,
+        ),
+    };
+    client_async_tls_with_config(request, stream, None, None)
+        .await
+        .map_err(classify_connect)
+}
+
+/// Send `CONNECT`, read its header a byte at a time so no tunneled byte is consumed, and hand the
+/// stream back for the upgrade.
+async fn tunnel(proxy: &Proxy, host: &str, port: u16) -> Result<Box<dyn IoStream>, WsError> {
+    let tcp = TcpStream::connect((proxy.host.as_str(), proxy.port))
+        .await
+        .map_err(connect_error)?;
+    let mut stream: Box<dyn IoStream> = if proxy.tls {
+        let connector = tokio_native_tls::native_tls::TlsConnector::new().map_err(connect_error)?;
+        let connector = tokio_native_tls::TlsConnector::from(connector);
+        Box::new(
+            connector
+                .connect(&proxy.host, tcp)
+                .await
+                .map_err(connect_error)?,
+        )
+    } else {
+        Box::new(tcp)
+    };
+    let target = connect_authority(host, port);
+    let mut head = format!("CONNECT {target} HTTP/1.1\r\nHost: {target}\r\n");
+    if let Some(username) = &proxy.username {
+        let credentials = format!(
+            "{username}:{}",
+            proxy.password.as_deref().unwrap_or_default()
+        );
+        head.push_str("Proxy-Authorization: Basic ");
+        head.push_str(&base64::engine::general_purpose::STANDARD.encode(credentials));
+        head.push_str("\r\n");
+    }
+    head.push_str("\r\n");
+    stream
+        .write_all(head.as_bytes())
+        .await
+        .map_err(connect_error)?;
+    stream.flush().await.map_err(connect_error)?;
+    let mut response = Vec::with_capacity(128);
+    let mut byte = [0_u8; 1];
+    while !response.ends_with(b"\r\n\r\n") {
+        if response.len() >= 65_536 {
+            return Err(connect_error("the proxy CONNECT response is too large"));
+        }
+        if stream.read(&mut byte).await.map_err(connect_error)? == 0 {
+            return Err(connect_error("the proxy closed during CONNECT"));
+        }
+        response.push(byte[0]);
+    }
+    let response = String::from_utf8_lossy(&response);
+    let line = response.lines().next().unwrap_or_default();
+    let status = line
+        .split_whitespace()
+        .nth(1)
+        .and_then(|code| code.parse::<u16>().ok())
+        .unwrap_or(0);
+    if status != 200 {
+        return Err(connect_error(format!(
+            "the proxy refused CONNECT ({status})"
+        )));
+    }
+    Ok(stream)
+}
+
 /// One model call over a WebSocket, steerable while it runs, ported from `Responses.send_ws`.
 ///
 /// `listener` sees every parsed event with a type other than `response.steer.*`, before this function acts on it.
@@ -297,9 +550,16 @@ pub async fn send(
         request.headers_mut().append(name, value);
     }
 
+    let proxy = {
+        let uri = request.uri();
+        Proxy::for_destination(
+            uri.scheme_str().unwrap_or_default(),
+            uri.host().unwrap_or_default(),
+        )
+    };
     let connected = tokio::select! {
         _ = cancel.cancelled() => return Err(WsError::Cancelled),
-        result = tokio::time::timeout(handshake_timeout, connect_async(request)) => result,
+        result = tokio::time::timeout(handshake_timeout, connect(request, proxy)) => result,
     };
     let socket = match connected {
         Ok(Ok((socket, _))) => socket,
@@ -307,7 +567,7 @@ pub async fn send(
             if cancel.is_cancelled() {
                 return Err(WsError::Cancelled);
             }
-            return Err(classify_connect(error));
+            return Err(error);
         }
         Err(_) => {
             if cancel.is_cancelled() {
@@ -702,8 +962,10 @@ impl Drop for AbortOnDrop {
 
 #[cfg(test)]
 mod tests {
-    use super::{steerable, ws_url};
+    use super::{Proxy, connect, connect_authority, steerable, ws_url};
     use serde_json::{Map, Value, json};
+    use std::time::Duration;
+    use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 
     #[test]
     fn the_http_scheme_becomes_the_websocket_scheme() {
@@ -784,5 +1046,83 @@ mod tests {
             true,
             false
         ));
+    }
+
+    #[test]
+    fn a_connect_target_brackets_an_ipv6_literal() {
+        assert_eq!(connect_authority("2001:db8::1", 443), "[2001:db8::1]:443");
+        assert_eq!(
+            connect_authority("api.example.test", 443),
+            "api.example.test:443"
+        );
+    }
+
+    #[test]
+    fn a_proxy_url_carries_its_tls_port_and_decoded_credentials() {
+        let proxy = Proxy::parse("https://user%40name:p%3Ass@[2001:db8::2]:8443").expect("proxy");
+        assert_eq!(proxy.host, "2001:db8::2");
+        assert_eq!(proxy.port, 8443);
+        assert!(proxy.tls);
+        assert_eq!(proxy.username.as_deref(), Some("user@name"));
+        assert_eq!(proxy.password.as_deref(), Some("p:ss"));
+
+        let proxy = Proxy::parse("http://proxy.example.test").expect("proxy");
+        assert_eq!(proxy.port, 8080);
+        assert!(!proxy.tls);
+        assert!(Proxy::parse("socks5://proxy.example.test").is_none());
+    }
+
+    #[tokio::test]
+    async fn a_proxy_tunnel_brackets_an_ipv6_destination() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        use tokio::net::TcpListener;
+        use tokio_tungstenite::accept_hdr_async;
+        use tokio_tungstenite::tungstenite::http::Request;
+
+        let listener = TcpListener::bind(("127.0.0.1", 0))
+            .await
+            .expect("bind proxy");
+        let address = listener.local_addr().expect("proxy address");
+        let server = tokio::spawn(async move {
+            let (mut stream, _) = listener.accept().await.expect("accept proxy client");
+            let mut head = Vec::new();
+            let mut byte = [0_u8; 1];
+            while !head.ends_with(b"\r\n\r\n") {
+                stream.read_exact(&mut byte).await.expect("read CONNECT");
+                head.push(byte[0]);
+            }
+            stream
+                .write_all(b"HTTP/1.1 200 Connection established\r\n\r\n")
+                .await
+                .expect("answer CONNECT");
+            let _socket = accept_hdr_async(stream, |_: &Request<()>, response| Ok(response))
+                .await
+                .expect("upgrade through the tunnel");
+            String::from_utf8(head).expect("CONNECT is ASCII")
+        });
+
+        let request = "ws://[2001:db8::1]:443/responses"
+            .into_client_request()
+            .expect("request");
+        let proxy = Proxy {
+            host: "127.0.0.1".to_owned(),
+            port: address.port(),
+            tls: false,
+            username: None,
+            password: None,
+        };
+        let (socket, _) =
+            tokio::time::timeout(Duration::from_secs(5), connect(request, Some(proxy)))
+                .await
+                .expect("connect finished")
+                .expect("tunneled upgrade");
+        let head = tokio::time::timeout(Duration::from_secs(5), server)
+            .await
+            .expect("proxy fixture finished")
+            .expect("proxy fixture did not panic");
+        let lines: Vec<&str> = head.lines().collect();
+        assert_eq!(lines[0], "CONNECT [2001:db8::1]:443 HTTP/1.1");
+        assert_eq!(lines[1], "Host: [2001:db8::1]:443");
+        drop(socket);
     }
 }

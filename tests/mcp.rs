@@ -207,3 +207,50 @@ fn a_server_that_cannot_start_says_which_command() {
         "{error}"
     );
 }
+
+#[test]
+fn a_server_that_closes_its_output_without_exiting_is_a_transport_error() {
+    let mut spec = Map::new();
+    spec.insert("command".to_owned(), json!("/bin/sh"));
+    spec.insert("args".to_owned(), json!(["-c", "exec 1>&-; read x"]));
+    let mut transport = mcp::stdio::Stdio::spawn(&spec).expect("spawn");
+    let started = Instant::now();
+    let error = transport
+        .receive(Duration::from_secs(1))
+        .expect_err("closed output")
+        .to_string();
+    assert!(
+        error.contains("the server closed its output before replying"),
+        "{error}"
+    );
+    assert!(
+        started.elapsed() < Duration::from_secs(1),
+        "receive waited for a process that never exited"
+    );
+}
+
+#[test]
+fn a_repeated_tools_cursor_is_rejected_instead_of_duplicating_tools() {
+    let mut client =
+        Client::spawn(&spec("repeat-cursor"), Duration::from_secs(10)).expect("handshake");
+    let error = client.tools().expect_err("repeated cursor").to_string();
+    assert!(error.contains("cursor"), "{error}");
+}
+
+#[test]
+fn a_tool_list_beyond_the_page_limit_is_reported_incomplete() {
+    let mut client =
+        Client::spawn(&spec("endless-cursor"), Duration::from_secs(10)).expect("handshake");
+    let error = client.tools().expect_err("incomplete list").to_string();
+    assert!(error.contains("50 pages"), "{error}");
+}
+
+#[test]
+fn non_object_json_diagnostics_do_not_break_later_replies() {
+    let mut client =
+        Client::spawn(&spec("diagnostics"), Duration::from_secs(10)).expect("handshake");
+    assert_eq!(
+        names(&client.tools().expect("tools")),
+        ["echo", "fail", "names"]
+    );
+}

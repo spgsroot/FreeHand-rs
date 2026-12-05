@@ -733,6 +733,7 @@ fn git_names(cwd: &Path) -> Option<Vec<String>> {
             "-c",
             "core.fsmonitor=false",
             "ls-files",
+            "-z",
             "--cached",
             "--others",
             "--exclude-standard",
@@ -753,9 +754,8 @@ fn git_names(cwd: &Path) -> Option<Vec<String>> {
                 }
                 return Some(
                     String::from_utf8_lossy(&output.stdout)
-                        .lines()
-                        .map(str::trim_end)
-                        .filter(|line| !line.is_empty())
+                        .split('\0')
+                        .filter(|name| !name.is_empty())
                         .map(str::to_owned)
                         .collect(),
                 );
@@ -1152,5 +1152,43 @@ fn string_or(value: Option<&Value>, fallback: &str) -> String {
     match value {
         Some(value) if truthy(Some(value)) => text(value),
         _ => fallback.to_owned(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn git_names_keep_literal_quotes_backslashes_tabs_and_newlines() {
+        let root = tempfile::tempdir().unwrap();
+        let init = Command::new("git")
+            .args(["init", "-q"])
+            .current_dir(root.path())
+            .status()
+            .expect("run git init");
+        assert!(init.success());
+        let names = [
+            "quoted\"name.py",
+            "back\\slash.py",
+            "tab\tname.py",
+            "line\nname.py",
+            "中文.py",
+        ];
+        for name in names {
+            fs::write(root.path().join(name), b"x").unwrap();
+        }
+        let added = Command::new("git")
+            .args(["add", "--", "中文.py"])
+            .current_dir(root.path())
+            .status()
+            .expect("run git add");
+        assert!(added.success());
+
+        let mut found = git_names(root.path()).expect("Git names");
+        found.sort();
+        let mut expected: Vec<String> = names.iter().map(|name| (*name).to_owned()).collect();
+        expected.sort();
+        assert_eq!(found, expected);
     }
 }
