@@ -1515,15 +1515,14 @@ mod tests {
         fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
 
         let reveal = action_argv(&note, "reveal", "", "code").unwrap();
-        assert_eq!(
-            reveal[0],
-            if cfg!(target_os = "macos") {
-                "/usr/bin/open"
-            } else {
-                "xdg-open"
-            }
-        );
-        assert!(reveal.iter().any(|arg| arg.contains("note.txt")));
+        let expected = if cfg!(target_os = "macos") {
+            vec!["/usr/bin/open", "-R", note.to_str().unwrap()]
+        } else if cfg!(target_os = "windows") {
+            vec!["explorer.exe", "/select,", note.to_str().unwrap()]
+        } else {
+            vec!["xdg-open", root.path().to_str().unwrap()]
+        };
+        assert_eq!(reveal, expected);
         assert_eq!(
             action_argv(&script, "open", "", "code").unwrap_err().status,
             415
