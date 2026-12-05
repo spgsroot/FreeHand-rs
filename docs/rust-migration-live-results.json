@@ -239,5 +239,43 @@
     },
     "websocket_upgrade": {"state": "BLOCKED", "http_status": 405},
     "qwen_recheck": {"state": "FAIL", "python_http_status": 400, "rust_http_status": 504}
+  },
+  "main_follow_up": {
+    "python_commit": "024c3fa41d5a5ea46b91c17c9b777a5a645e5fc0",
+    "rust_commit": "4e339f79661492b5f84a6e5fe9a75ac244a62201",
+    "ci_run": 47516943009,
+    "electron_deepseek_turn": {
+      "state": "PASS", "exact_file": true, "visible_reply": true, "desktop_bridge": true, "js_exceptions": 0
+    },
+    "harbor_packaging": {
+      "release_checksums": "PASS", "wheel_binary_digests": "PASS",
+      "installed_host": {"state": "PASS", "harbor_version": "0.28.0", "environment": "simulated"},
+      "offline_oci_container": {"aarch64": "PASS", "x86_64": "PASS"},
+      "live_harbor_run": "UNVERIFIED"
+    },
+    "linux_container_deepseek": {
+      "arch": "aarch64", "mode": "standalone benchmark runtimes with HTTPS relay",
+      "python": {"state": "PASS", "model_calls": 2, "exact_file": true, "reply_marker": true,
+                 "usage_recorded": true, "journal_present": true},
+      "rust": {"state": "PASS", "model_calls": 2, "exact_file": true, "reply_marker": true,
+               "usage_recorded": true, "journal_present": true}
+    },
+    "responses_deepseek_relay": {
+      "client": "browser over WebSocket to loopback", "upstream": "HTTPS SSE",
+      "python": {"state": "UNVERIFIED", "upgrades": 0, "http_requests": 1},
+      "rust": {"state": "PASS", "upgrades": 2, "completed_responses": 2, "http_requests": 0,
+               "exact_file": true, "visible_reply": true},
+      "live_mid_turn_steering": "UNVERIFIED"
+    },
+    "qwen": {
+      "direct_text": {"state": "PASS", "http_status": 200},
+      "streaming_bash": {"state": "FAIL", "python_http_status": 504, "rust_http_status": 400},
+      "nonstreaming_text_prompt": {"state": "FAIL", "python_http_status": 504, "rust_http_status": 504},
+      "direct_function_streaming": {"state": "BLOCKED", "http_status": 504},
+      "direct_function_nonstreaming": {"state": "BLOCKED", "reason": "timeout"}
+    },
+    "direct_responses_websocket": {"state": "BLOCKED", "http_status": 405},
+    "anthropic_messages_probe": {"state": "BLOCKED", "http_status": 401, "catalog_models": 19,
+                                 "claude_named_routes": 0}
   }
 }

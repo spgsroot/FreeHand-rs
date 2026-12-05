@@ -2,6 +2,7 @@
 
 For startup, turn latency and memory comparisons between the Python and Rust builds, see the
 [migration acceptance report](rust-migration-acceptance.md).
+For live model and container checks, see the [migration follow-up](rust-migration-live-follow-up.md).
 
 The native Freehand binary runs a benchmark session without a Python runtime inside the task container. Harbor stays
 the Python host: `freehand.integrations.harbor:FreehandAgent` is still the selector, and the `freehand-harbor` wheel
