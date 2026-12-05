@@ -128,6 +128,7 @@ fn real_chrome_workbench_panels_use_rust_choices() {
     git(&project, &["branch", "panel-test"]);
     fs::write(project.join("alpha.txt"), "changed").expect("changed");
     fs::write(project.join("gamma.txt"), "new").expect("new");
+    let trusted = project.canonicalize().expect("resolved project");
     fs::write(
         home.join("auth.json"),
         json!({"api_keys": {"OPENAI_API_KEY": "sk-fixture-not-real"}}).to_string(),
@@ -139,6 +140,7 @@ fn real_chrome_workbench_panels_use_rust_choices() {
         json!({
             "provider": "openai-responses", "api_base": provider.url(), "model": "fixture-model",
             "session_titles": "off",
+            "projects": {trusted.to_str().expect("project path"): "trusted"},
         })
         .to_string(),
     )
@@ -152,19 +154,15 @@ fn real_chrome_workbench_panels_use_rust_choices() {
     )
     .expect("the packaged panel choices");
 
-    // A canned turn gives the page a conversation and answers the folder-trust question.
-    page.enter_text("hello panels", false).expect("type");
-    page.key("Enter", 0).expect("send");
-    if page
-        .wait_for(
-            "Boolean(document.querySelector('dialog[open] .trust-folder'))",
-            Duration::from_secs(4),
-        )
-        .is_ok()
-    {
-        page.click("dialog[open] .choices button:first-child")
-            .expect("trust");
-    }
+    // Workbench actions need an opened session, not a second check of composer or trust shortcuts.
+    assert_eq!(
+        page.eval("ensureSession()").expect("open the session"),
+        json!(true)
+    );
+    let started = page
+        .eval("api(`/api/sessions/${view.session}/message`, {mode: 'steer', text: 'hello panels'})")
+        .expect("start the fixture turn");
+    assert_eq!(started["result"], "started");
     page.wait_for(
         "Boolean(view.session) && !view.state?.busy && document.querySelector('.say')?.textContent.includes('ok')",
         TURN,
