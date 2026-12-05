@@ -29,15 +29,22 @@ fn fixture() -> Fixture {
     let body = format!(
         r#"#!/bin/sh
 stty -echo 2>/dev/null
-trap 'printf "winch %s\n" "$(stty size)" >> "{log}"' WINCH
-trap 'printf "interrupted\n"' INT
+trap 'trapped=1; printf "winch %s\n" "$(stty size)" >> "{log}"' WINCH
+trap 'trapped=1; printf "interrupted\n"' INT
 printf 'env TERM=%s COLORTERM=%s cwd=%s\n' "$TERM" "$COLORTERM" "$PWD"
 printf 'fixture ready\n'
-while IFS= read -r line; do
+while :; do
+  trapped=
+  if ! IFS= read -r line; then
+    # A trapped signal can interrupt read rather than restart it (notably in dash).
+    [ -n "$trapped" ] && continue
+    break
+  fi
   case "$line" in
     exit) exit 0 ;;
     size) stty size ;;
     spawn) sleep 300 & printf 'child=%s\n' "$!" ;;
+    hold) /bin/sh -c 'trap "exit 130" INT; printf "foreground ready\n"; exec sleep 300' ;;
     *) printf 'echo:%s\n' "$line" ;;
   esac
 done
@@ -226,8 +233,8 @@ fn an_interrupt_reaches_the_foreground_process_group() {
         Terminal::open_with(&fixture.work, "owner-g", &fixture.script).expect("open terminal");
     output_until(&terminal, "fixture ready", WAIT);
 
-    terminal.write("sleep 30\r").expect("write");
-    sleep(Duration::from_millis(300));
+    terminal.write("hold\r").expect("start foreground command");
+    output_until(&terminal, "foreground ready", WAIT);
     terminal.write("\x03").expect("interrupt");
     output_until(&terminal, "interrupted", WAIT);
     terminal.write("after\r").expect("write");
