@@ -12,6 +12,10 @@ case "${1:-}" in
   --check) check=true ;;
   *) printf 'Usage: %s [--check]\n' "$0" >&2; exit 2 ;;
 esac
+if [ "$(uname -s):$(uname -m)" != Linux:x86_64 ]; then
+  printf 'Browser assets must be built on Linux x86_64. See docs/ci.md for the build environment.\n' >&2
+  exit 1
+fi
 output=$(mktemp -d "${TMPDIR:-/tmp}/freehand-wasm.XXXXXX")
 trap 'rm -rf "$output"' EXIT
 trap 'exit 1' HUP INT TERM

@@ -54,7 +54,6 @@ cargo metadata --locked --format-version 1
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
-sh scripts/web-wasm.sh --check
 
 manifest=crates/freehand-desktop/tools/native-release/Cargo.toml
 cargo fmt --manifest-path "$manifest" --all -- --check
@@ -77,11 +76,21 @@ actionlint
 cargo test --locked -p freehand-ci
 ```
 
-`sh scripts/web-wasm.sh --check` rebuilds the module with the toolchain pinned in
-[`crates/freehand-web/rust-toolchain.toml`](../crates/freehand-web/rust-toolchain.toml), normalizes checkout and
-Cargo paths, and compares the output with `src/web/wasm/`. The Linux native job installs `wasm-pack` 0.15.0 for
-this check; native Rust checks still use stable. `tests/cli_package.rs` stages fake archives and exercises the
-success path and every failure path without network access.
+### Wasm build
+
+Run the Wasm generator on **Linux x86-64**, the same host as CI. A `linux/amd64` container also works on other
+hosts. Cargo includes the host tools' crate hashes in Wasm symbol names, so matching Rust versions alone is not
+enough. The script selects the [pinned Rust toolchain](../crates/freehand-web/rust-toolchain.toml) and normalizes
+checkout and Cargo paths. Native Rust checks still use stable.
+
+```sh
+cargo install wasm-pack --version 0.15.0 --locked
+sh scripts/web-wasm.sh          # regenerate the JavaScript and Wasm together
+sh scripts/web-wasm.sh --check  # compare both outputs byte for byte
+```
+
+`tests/cli_package.rs` stages fake archives and exercises the success path and every failure path without network
+access.
 
 ## Reading a red check
 
