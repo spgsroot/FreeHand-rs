@@ -214,7 +214,7 @@ Freehand は Microsoft Research の **AgentOpt** シリーズの一つです。�
 | Resource2Skill | 人が作ったチュートリアルなどのリソースから、実行可能なエージェントスキルを抽出する | [arXiv](https://arxiv.org/abs/2606.29538) | [コード](https://github.com/microsoft/Resource2Skill) | [プロジェクトページ](https://microsoft.github.io/Resource2Skill/) |
 | EnvOpt | エージェントの学習に必要な環境を構築する | [arXiv](https://arxiv.org/abs/2611.41901) | [コード](https://github.com/microsoft/EnvOpt) | [プロジェクトページ](https://microsoft.github.io/EnvOpt/) |
 | EvalOpt | 人のフィードバックから、自由回答タスクの評価器を進化させる | [arXiv](https://arxiv.org/abs/2612.02431) | [コード](https://github.com/microsoft/EvalOpt) | [プロジェクトページ](https://microsoft.github.io/EvalOpt/) |
-| **Freehand**（このリポジトリ） | 判断をモデルに委ねるエージェントハーネス | [arXiv](https://arxiv.org/abs/2612.02442) | [コード](https://github.com/microsoft/FreeHand) | [プロジェクトページ](https://microsoft.github.io/FreeHand/) |
+| **Freehand**（オリジナル） | 判断をモデルに委ねるエージェントハーネス | [arXiv](https://arxiv.org/abs/2612.02442) | [コード](https://github.com/microsoft/FreeHand) | [プロジェクトページ](https://microsoft.github.io/FreeHand/) |
 
 AgentOpt シリーズのプロジェクトは今後も追加予定です。詳しくは [AgentOpt シリーズのページ](https://microsoft.github.io/SkillOpt/agentopt/) をご覧ください。
 <!-- agentopt-series:end -->

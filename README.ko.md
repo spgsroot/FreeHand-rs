@@ -224,7 +224,7 @@ Freehand는 Microsoft Research **AgentOpt** 시리즈의 일부입니다. 각 �
 | Resource2Skill | 사람이 만든 튜토리얼 등의 자료를 실행 가능한 에이전트 스킬로 추출합니다 | [arXiv](https://arxiv.org/abs/2606.29538) | [코드](https://github.com/microsoft/Resource2Skill) | [프로젝트 페이지](https://microsoft.github.io/Resource2Skill/) |
 | EnvOpt | 에이전트 학습에 필요한 환경을 구축합니다 | [arXiv](https://arxiv.org/abs/2611.41901) | [코드](https://github.com/microsoft/EnvOpt) | [프로젝트 페이지](https://microsoft.github.io/EnvOpt/) |
 | EvalOpt | 사람의 피드백으로 개방형 과제의 평가기를 진화시킵니다 | [arXiv](https://arxiv.org/abs/2612.02431) | [코드](https://github.com/microsoft/EvalOpt) | [프로젝트 페이지](https://microsoft.github.io/EvalOpt/) |
-| **Freehand** (이 저장소) | 결정을 모델에 맡기는 에이전트 하네스 | [arXiv](https://arxiv.org/abs/2612.02442) | [코드](https://github.com/microsoft/FreeHand) | [프로젝트 페이지](https://microsoft.github.io/FreeHand/) |
+| **Freehand** (원본 프로젝트) | 결정을 모델에 맡기는 에이전트 하네스 | [arXiv](https://arxiv.org/abs/2612.02442) | [코드](https://github.com/microsoft/FreeHand) | [프로젝트 페이지](https://microsoft.github.io/FreeHand/) |
 
 AgentOpt 시리즈 프로젝트는 계속 추가될 예정입니다. 자세한 내용은 [AgentOpt 시리즈 페이지](https://microsoft.github.io/SkillOpt/agentopt/)를 참고하세요.
 <!-- agentopt-series:end -->

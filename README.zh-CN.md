@@ -209,7 +209,7 @@ Freehand 属于微软研究院的 **AgentOpt** 系列。每个项目处理智能
 | Resource2Skill | 把人类创作的教程等资源提炼成可执行的智能体技能 | [arXiv](https://arxiv.org/abs/2606.29538) | [代码](https://github.com/microsoft/Resource2Skill) | [项目主页](https://microsoft.github.io/Resource2Skill/) |
 | EnvOpt | 构建智能体训练所需的环境 | [arXiv](https://arxiv.org/abs/2611.41901) | [代码](https://github.com/microsoft/EnvOpt) | [项目主页](https://microsoft.github.io/EnvOpt/) |
 | EvalOpt | 基于人类反馈，为开放式任务进化评估器 | [arXiv](https://arxiv.org/abs/2612.02431) | [代码](https://github.com/microsoft/EvalOpt) | [项目主页](https://microsoft.github.io/EvalOpt/) |
-| **Freehand**（本仓库） | 把决定权交给模型的智能体运行框架 | [arXiv](https://arxiv.org/abs/2612.02442) | [代码](https://github.com/microsoft/FreeHand) | [项目主页](https://microsoft.github.io/FreeHand/) |
+| **Freehand**（上游项目） | 把决定权交给模型的智能体运行框架 | [arXiv](https://arxiv.org/abs/2612.02442) | [代码](https://github.com/microsoft/FreeHand) | [项目主页](https://microsoft.github.io/FreeHand/) |
 
 更多 AgentOpt 项目即将推出。系列主页：[AgentOpt](https://microsoft.github.io/SkillOpt/agentopt/)。
 <!-- agentopt-series:end -->

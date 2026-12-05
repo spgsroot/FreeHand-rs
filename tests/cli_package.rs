@@ -448,7 +448,8 @@ fn missing_release_manifest_points_to_source_installation_without_replacing_the_
         message.contains("https://github.com/spgsroot/FreeHand-rs#install"),
         "{message}"
     );
-    assert_eq!(fs::read_to_string(installed).unwrap(), "existing installation");
+    let contents = fs::read_to_string(installed).unwrap();
+    assert_eq!(contents, "existing installation");
 }
 
 #[test]

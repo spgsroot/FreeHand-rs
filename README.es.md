@@ -236,7 +236,7 @@ Freehand forma parte de la serie **AgentOpt** de Microsoft Research. Cada proyec
 | Resource2Skill | Convierte tutoriales y otros recursos creados por personas en habilidades ejecutables para agentes | [arXiv](https://arxiv.org/abs/2606.29538) | [Código](https://github.com/microsoft/Resource2Skill) | [Página del proyecto](https://microsoft.github.io/Resource2Skill/) |
 | EnvOpt | Construye los entornos de entrenamiento que necesita un agente | [arXiv](https://arxiv.org/abs/2611.41901) | [Código](https://github.com/microsoft/EnvOpt) | [Página del proyecto](https://microsoft.github.io/EnvOpt/) |
 | EvalOpt | Hace evolucionar evaluadores para tareas abiertas a partir de preferencias humanas | [arXiv](https://arxiv.org/abs/2612.02431) | [Código](https://github.com/microsoft/EvalOpt) | [Página del proyecto](https://microsoft.github.io/EvalOpt/) |
-| **Freehand** (este repositorio) | Un arnés de agente que deja las decisiones al modelo | [arXiv](https://arxiv.org/abs/2612.02442) | [Código](https://github.com/microsoft/FreeHand) | [Página del proyecto](https://microsoft.github.io/FreeHand/) |
+| **Freehand** (proyecto original) | Un arnés de agente que deja las decisiones al modelo | [arXiv](https://arxiv.org/abs/2612.02442) | [Código](https://github.com/microsoft/FreeHand) | [Página del proyecto](https://microsoft.github.io/FreeHand/) |
 
 Pronto llegarán más proyectos AgentOpt. Consulta la [página de la serie AgentOpt](https://microsoft.github.io/SkillOpt/agentopt/).
 <!-- agentopt-series:end -->
